@@ -2,8 +2,6 @@
 
 A side panel for Microsoft Edge (and Chrome): your web apps, notes, a clipboard history, a daily plan with a focus timer, and a reader that reads books and articles aloud.
 
-![All the main screens at a glance](docs/overview.png)
-
 | Folder | What it is | Needed? |
 |---|---|---|
 | `edge-sidebar/` | The extension | Yes |
