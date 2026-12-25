@@ -2,13 +2,59 @@
 
 A side panel for Microsoft Edge (and Chrome): your web apps, notes, a clipboard history, a daily plan with a focus timer, and a reader that reads books and articles aloud.
 
-![Today and Listen, light and dark](docs/preview.png)
+![All the main screens at a glance](docs/overview.png)
 
 | Folder | What it is | Needed? |
 |---|---|---|
 | `edge-sidebar/` | The extension | Yes |
 | `edge-sidebar-native/` | Mac helper: text recognition for scanned PDFs, and meaning search | Optional |
 | `reader-ipad/` | Web app that syncs your books to an iPad or phone, on your own server | Optional |
+
+## Screens
+
+Every screen follows your light or dark setting. The notes, tasks and reading shown are sample data.
+
+| Today | Focus timer | Week | Listen |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screens/today-light.png" width="210" alt="Today"> | <img src="docs/screens/focus-light.png" width="210" alt="Focus timer"> | <img src="docs/screens/week-light.png" width="210" alt="Week"> | <img src="docs/screens/listen-light.png" width="210" alt="Listen"> |
+
+| Player | Reading stats | Clipboard & notes | Note editor |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screens/playing-light.png" width="210" alt="Player"> | <img src="docs/screens/reading-light.png" width="210" alt="Reading stats"> | <img src="docs/screens/clipboard-light.png" width="210" alt="Clipboard & notes"> | <img src="docs/screens/note-light.png" width="210" alt="Note editor"> |
+
+| Journal | Search (⌘K) | All apps | Manage apps |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screens/journal-light.png" width="210" alt="Journal"> | <img src="docs/screens/search-light.png" width="210" alt="Search (⌘K)"> | <img src="docs/screens/apps-light.png" width="210" alt="All apps"> | <img src="docs/screens/settings-light.png" width="210" alt="Manage apps"> |
+
+<details><summary><b>The same screens in dark</b></summary>
+
+| Today | Focus timer | Week | Listen |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screens/today-dark.png" width="210" alt="Today"> | <img src="docs/screens/focus-dark.png" width="210" alt="Focus timer"> | <img src="docs/screens/week-dark.png" width="210" alt="Week"> | <img src="docs/screens/listen-dark.png" width="210" alt="Listen"> |
+
+| Player | Reading stats | Clipboard & notes | Note editor |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screens/playing-dark.png" width="210" alt="Player"> | <img src="docs/screens/reading-dark.png" width="210" alt="Reading stats"> | <img src="docs/screens/clipboard-dark.png" width="210" alt="Clipboard & notes"> | <img src="docs/screens/note-dark.png" width="210" alt="Note editor"> |
+
+| Journal | Search (⌘K) | All apps | Manage apps |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screens/journal-dark.png" width="210" alt="Journal"> | <img src="docs/screens/search-dark.png" width="210" alt="Search (⌘K)"> | <img src="docs/screens/apps-dark.png" width="210" alt="All apps"> | <img src="docs/screens/settings-dark.png" width="210" alt="Manage apps"> |
+
+</details>
+
+### Reader and research (full window)
+
+| Reader | Reader: highlights |
+|:---:|:---:|
+| <img src="docs/screens/reader.png" width="430" alt="Reader"> | <img src="docs/screens/reader-highlights.png" width="430" alt="Reader: highlights"> |
+
+| Reader, dark | Research: map |
+|:---:|:---:|
+| <img src="docs/screens/reader-dark.png" width="430" alt="Reader, dark"> | <img src="docs/screens/research-map.png" width="430" alt="Research: map"> |
+
+| Research: questions | Research: outline, dark |
+|:---:|:---:|
+| <img src="docs/screens/research-ask.png" width="430" alt="Research: questions"> | <img src="docs/screens/research-outline.png" width="430" alt="Research: outline, dark"> |
 
 ## Install the extension
 
