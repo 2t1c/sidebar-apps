@@ -46,3 +46,7 @@ cd edge-sidebar && node --test
 ```
 
 Third-party code (Readability, PDF.js, lamejs, the Spectral font) is in `edge-sidebar/vendor/`, each with its own licence.
+
+## Licence
+
+[MIT](LICENSE). The third-party code listed above keeps its own licences.
