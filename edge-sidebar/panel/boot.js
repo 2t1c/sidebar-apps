@@ -186,6 +186,7 @@ async function load() {
     syncFocusPosition = s[FOCUS_POSITION_KEY];
     syncCalendarPosition = s[CALENDAR_POSITION_KEY];
   } catch {}
+  introFirstRun = !syncList && !data[STORAGE_KEY];
   const seedFromLocal = !syncList && !!data[STORAGE_KEY];
   apps = (syncList || data[STORAGE_KEY] || DEFAULT_APPS.slice()).map(normalizeApp);
   lastSyncedJson = JSON.stringify(apps);
@@ -233,7 +234,12 @@ async function load() {
   updateEmptyState();
 }
 
-load().then(() => { checkClipBadge(); consumeClipRequest(); consumeFocusRequest(); consumeCalendarRequest(); consumeSwitcherRequest(); consumeListenRequest(); if (typeof copyworkConsumeOpen === "function") copyworkConsumeOpen(); });
+load().then(() => {
+  checkClipBadge();
+  const asked = [consumeClipRequest(), consumeFocusRequest(), consumeCalendarRequest(), consumeSwitcherRequest(), consumeListenRequest()];
+  if (typeof copyworkConsumeOpen === "function") asked.push(copyworkConsumeOpen());
+  return Promise.allSettled(asked);
+}).then(bootIntro);
 
 // While a built-in view (Notes, Today, Listen, calendar, workspaces, settings) covers the apps, the app
 // frames underneath are inert: a site still loading behind Notes can't take the cursor while you type.

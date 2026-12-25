@@ -29,6 +29,15 @@ the ribbon stays; one click reopens it. **−** at the top hides the ribbon on t
 **Clipboard & quick notes**, **Focus & daily ritual**, and **Task calendar** also appear in the ribbon. Hover an item and click **⋯**
 to edit it or stage its removal in Manage apps.
 
+## Introduction
+
+The first time the panel opens after installing, a card at the bottom walks through the main parts in
+six short steps: your websites, Clipboard and notes, Today, Listen, search, and three habits worth
+having. Each step opens the real view above the card, so you can try things as you go. **✕** or Esc
+closes it for good; if you close the panel halfway, it carries on at the same step. To see it again:
+⚙ → **Show the introduction**, or type "introduction" in the quick switcher (⌘K). Updating an existing
+install never starts it.
+
 ## Inside the panel
 
 - Click an icon in the right-edge tower to load that app.

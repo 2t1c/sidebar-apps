@@ -99,7 +99,7 @@
             </section>
             <div class="manage-appearance"><span>Appearance</span><div id="theme-pref" class="seg" role="group" aria-label="Appearance"><button type="button" data-pref="system">Auto</button><button type="button" data-pref="parchment">Light</button><button type="button" data-pref="autumn">Dark</button></div></div>
             <label class="manage-appearance manage-holiday"><span>Holiday lights and snow<small>1 December to 6 January</small></span><input type="checkbox" id="holiday-toggle" checked /></label>
-            <div class="manage-footer"><button type="button" id="reset-btn">Reset to defaults</button><p>Changes save when you leave. Right-click any page or link to add it.</p><p id="manage-version"></p></div>
+            <div class="manage-footer"><button type="button" id="intro-replay">Show the introduction</button><button type="button" id="reset-btn">Reset to defaults</button><p>Changes save when you leave. Right-click any page or link to add it.</p><p id="manage-version"></p></div>
           </div>
         </div>
         <div id="focus-view" hidden tabindex="-1">
@@ -503,6 +503,13 @@
         </div>
       </div>
 
+      <section id="intro" hidden aria-labelledby="intro-title">
+        <div class="intro-head"><h2 id="intro-title" aria-live="polite"></h2><button type="button" id="intro-close" title="Close the introduction (Esc)" aria-label="Close the introduction" data-icon="close"></button></div>
+        <div id="intro-body"></div>
+        <button type="button" id="intro-shortcuts" class="intro-quiet" hidden>Set your own shortcuts</button>
+        <div class="intro-actions"><span id="intro-count"></span><button type="button" id="intro-back" class="intro-quiet">Back</button><button type="button" id="intro-next"></button></div>
+      </section>
+
       <nav id="tower">
         <div id="rail-indicator" aria-hidden="true"></div>
         <div id="tower-apps">
@@ -593,6 +600,7 @@
     <script src="reading-plan-ui.js"></script>
     <script src="writing-goal-model.js"></script>
     <script src="holiday-model.js"></script>
+    <script src="intro-model.js"></script>
     <script src="panel/icons.js"></script>
     <script src="panel/core.js"></script>
     <script src="panel/frames.js"></script>
@@ -626,6 +634,7 @@
     <script src="panel/projects.js"></script>
     <script src="panel/switcher.js"></script>
     <script src="panel/holiday.js"></script>
+    <script src="panel/intro.js"></script>
     <script src="panel/boot.js"></script>
   </body>
 </html>

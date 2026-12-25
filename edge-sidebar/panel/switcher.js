@@ -86,6 +86,7 @@ function switcherCandidates() {
   if (typeof workspaceSwitcherItems === "function") items.push(...workspaceSwitcherItems());
   if (typeof projectSwitcherItems === "function") items.push(...projectSwitcherItems());
   items.push({ kind: "Action", title: `Focus: ${focusPrimary.textContent}`, glyph: "action", run: () => focusPrimary.click() });
+  items.push({ kind: "Action", title: "Show the introduction", hint: "A one-minute look around", glyph: "action", run: () => startIntro() });
   items.push({ kind: "Action", title: "New note", glyph: "action", run: async () => { await openClip(); startFullNote(); } });
   items.push({ kind: "Action", title: "Plan a task", glyph: "action", run: async () => { await openFocus(); $("#today-quick-input").focus(); } });
   if (typeof openReflection === "function") items.push({ kind: "Action", title: "Wrap up the day: reflect and plan tomorrow", glyph: "action", run: () => openReflection() });

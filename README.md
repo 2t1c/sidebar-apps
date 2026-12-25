@@ -59,7 +59,7 @@ Every screen follows your light or dark setting. The notes, tasks and reading sh
 1. Download this repo (**Code › Download ZIP**, then unzip) and put the folder somewhere it can stay.
 2. Open `edge://extensions` (or `chrome://extensions`) and turn on **Developer mode**.
 3. Click **Load unpacked** and choose the `edge-sidebar` folder.
-4. Pin the extension, then click its icon to open the panel.
+4. Pin the extension, then click its icon to open the panel. A one-minute introduction shows you around the first time; you can see it again from the gear.
 
 **Don't move or rename the folder afterwards.** The browser ties your notes and books to the folder's location, so a moved folder starts empty.
 
