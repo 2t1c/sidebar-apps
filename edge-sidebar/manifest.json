@@ -1,0 +1,159 @@
+{
+  "manifest_version": 3,
+  "name": "Sidebar Apps",
+  "version": "0.3.0",
+  "description": "Persistent sidebar with your favorite web apps. Replaces Edge's retired sidebar app list.",
+  "permissions": [
+    "sidePanel",
+    "declarativeNetRequest",
+    "storage",
+    "tabs",
+    "contextMenus",
+    "scripting",
+    "clipboardRead",
+    "clipboardWrite",
+    "offscreen",
+    "unlimitedStorage",
+    "alarms",
+    "idle",
+    "tabGroups",
+    "favicon",
+    "tts",
+    "system.display",
+    "downloads",
+    "downloads.ui",
+    "nativeMessaging"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "frame-tracker.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
+    },
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "clip-shim.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "clip-capture.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ],
+  "commands": {
+    "open-panel": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+Comma",
+        "mac": "Alt+Shift+Comma"
+      },
+      "description": "Open the sidebar panel"
+    },
+    "close-panel": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+Period",
+        "mac": "Alt+Shift+Period"
+      },
+      "description": "Close the sidebar panel"
+    },
+    "next-app": {
+      "suggested_key": {
+        "default": "Alt+Shift+Down"
+      },
+      "description": "Next app in the sidebar"
+    },
+    "prev-app": {
+      "suggested_key": {
+        "default": "Alt+Shift+Up"
+      },
+      "description": "Previous app in the sidebar"
+    },
+    "open-clipboard": {
+      "description": "Open Clipboard & quick notes (assign a key here)"
+    },
+    "open-switcher": {
+      "description": "Open the quick switcher (assign a key here)"
+    },
+    "listen-page": {
+      "description": "Listen to the current page (assign a key here)"
+    },
+    "listen-toggle": {
+      "description": "Pause or resume listening (assign a key here)"
+    },
+    "read-later": {
+      "description": "Save this page (assign a key here)"
+    },
+    "split-toggle": {
+      "description": "Split screen: start with this tab stable, or end it (assign a key here)"
+    },
+    "split-next": {
+      "description": "Split screen: show the next tab on the swap side (assign a key here)"
+    },
+    "split-prev": {
+      "description": "Split screen: show the previous tab on the swap side (assign a key here)"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Open sidebar apps",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "frame_unblock",
+        "enabled": true,
+        "path": "rules.json"
+      }
+    ]
+  }
+}

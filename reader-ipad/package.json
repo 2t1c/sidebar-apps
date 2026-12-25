@@ -1,0 +1,25 @@
+{
+  "name": "reader-ipad",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The sidebar's Reader as an iPad web app, with a small sync and audio server.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server/server.mjs",
+    "sync": "node scripts/sync-shared.mjs",
+    "icons": "node scripts/make-icons.mjs",
+    "test": "node --test test/*.test.mjs test/shared/*.test.js",
+    "e2e": "node test/e2e/ipad-e2e.mjs",
+    "worker:dev": "wrangler dev",
+    "worker:deploy": "wrangler deploy",
+    "migrate:r2": "node --env-file-if-exists=.env scripts/migrate-to-r2.mjs",
+    "e2e:articles": "node test/e2e/articles-e2e.mjs",
+    "e2e:phone": "node test/e2e/phone-e2e.mjs",
+    "e2e:worker": "node test/e2e/worker-local-e2e.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.152.0"
+  }
+}

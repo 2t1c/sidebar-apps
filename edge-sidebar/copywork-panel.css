@@ -1,0 +1,216 @@
+/* Copywork in the sidebar's Notes (panel/copywork.js): an entry (with its X-ray, Spot and Fill the
+   frame), the swipe file as a frame library, the Copywork notebook's home card, the Today frame and
+   the "/frame" items of the note editor's "/" menu. Tokens from sidepanel.css.
+   X-ray marks are underlines in a layer's colour (no fill, so they never read as highlights);
+   a device's name is small text after its mark, drawn by CSS so it's never copied. */
+#clip-view.copywork > :not(#copywork-view) { display: none; }
+#copywork-view, .cw-home, .today-frame {
+  --cw: #2bb3a3; --cw-structure: #6ea8fe; --cw-sound: #b49cff; --cw-figures: #5fd08a; --cw-word: #f08bc0;
+}
+:root[data-theme="parchment"] :is(#copywork-view, .cw-home, .today-frame) { --cw: #137a6f; --cw-structure: #2f6fd6; --cw-sound: #6b4fc4; --cw-figures: #1d8f4e; --cw-word: #b8417c; }
+#copywork-view { display: flex; flex: 1; flex-direction: column; min-height: 0; background: var(--surface); color: var(--text); }
+.cw-header { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-3) var(--sp-3) var(--sp-2); background: var(--bg); }
+.cw-header button { flex: none; min-height: 30px; padding: 0 var(--sp-2); border: none; border-radius: var(--r); background: transparent; color: var(--text-dim); font: inherit; font-size: var(--fs-md); cursor: pointer; }
+.cw-header button:hover { background: var(--surface-2); color: var(--text); }
+.cw-back { font-size: var(--fs-xl) !important; }
+.cw-heading { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.cw-kicker { color: var(--cw); font-size: var(--fs-md); font-weight: 650; }
+.cw-date { color: var(--text-faint); font-size: var(--fs-xs); }
+.cw-saved { color: var(--text-faint); font-size: var(--fs-xs); }
+.cw-done { border: 1px solid var(--border-strong) !important; border-radius: var(--r-pill) !important; }
+.cw-scroll { display: flex; flex: 1; flex-direction: column; gap: var(--sp-3); min-height: 0; overflow-y: auto; padding: var(--sp-1) var(--sp-3) 40px; scrollbar-width: thin; }
+
+/* The source and the passage */
+.cw-source { display: flex; flex-direction: column; gap: var(--sp-1); padding: var(--sp-3); border-left: 3px solid var(--cw); border-radius: var(--r-sm); background: var(--surface-2); }
+.cw-title { font-size: var(--fs-lg); font-weight: 650; line-height: 1.3; }
+.cw-from { color: var(--text-faint); font-size: var(--fs-sm); }
+.cw-open { align-self: flex-start; margin: 2px 0 var(--sp-1); padding: 3px var(--sp-2); border: none; border-radius: var(--r-pill); background: transparent; color: var(--cw); font: inherit; font-size: var(--fs-sm); font-weight: 600; cursor: pointer; }
+.cw-open:hover { background: var(--surface-3); }
+.cw-passage { display: flex; flex-direction: column; gap: var(--sp-2); font-family: "Spectral", Georgia, serif; font-size: var(--fs-xl); line-height: 1.6; }
+.cw-passage.blind { gap: 6px; padding: var(--sp-3); border: 1px dashed var(--border-strong); border-radius: var(--r-sm); font-family: var(--font-ui); font-size: var(--fs-md); }
+.cw-passage.spotting { cursor: text; }
+.cw-passage.spotting ::selection { background: color-mix(in srgb, var(--cw) 30%, transparent); }
+.cw-blind-note { color: var(--text-faint); }
+.cw-a { cursor: pointer; text-decoration: underline 2px; text-underline-offset: 4px; text-decoration-skip-ink: none; }
+.cw-a.l-structure { text-decoration-color: var(--cw-structure); text-decoration-style: wavy; text-decoration-thickness: 1.5px; }
+.cw-a.l-sound { text-decoration-color: var(--cw-sound); text-decoration-style: dotted; text-decoration-thickness: 3px; }
+.cw-a.l-figures { text-decoration-color: var(--cw-figures); }
+.cw-a.l-word { text-decoration-color: var(--cw-word); text-decoration-style: dashed; }
+.cw-a:hover { background: color-mix(in srgb, currentColor 7%, transparent); }
+.cw-a:focus-visible, .cw-mine:focus-visible { outline: 2px solid var(--cw); outline-offset: 1px; }
+/* A device's name after its mark (names show on one layer at a time, and in the sentence card). */
+.named::after { content: attr(data-name); margin-left: 3px; color: var(--text-faint); font: 600 var(--fs-xs)/1 var(--font-ui); letter-spacing: .01em; vertical-align: super; white-space: nowrap; }
+.cw-a.named.l-structure::after { color: var(--cw-structure); } .cw-a.named.l-sound::after { color: var(--cw-sound); }
+.cw-a.named.l-figures::after { color: var(--cw-figures); } .cw-a.named.l-word::after { color: var(--cw-word); }
+/* Your own marks in Spot, and the words being named. */
+.cw-mine { text-decoration: underline 2px dotted var(--cw); text-underline-offset: 4px; }
+.cw-mine.named::after { color: var(--cw); }
+.cw-picking { border-radius: 2px; background: color-mix(in srgb, var(--cw) 22%, transparent); }
+.cw-annot { display: flex; flex-direction: column; gap: var(--sp-1); padding: var(--sp-2); border-radius: var(--r-sm); background: var(--surface); }
+
+/* Buttons, toggles, rows */
+.cw-row { display: flex; flex-wrap: wrap; gap: 5px; }
+.cw-btn, .cw-toggle, .cw-rate, .cw-reveal, .cw-save {
+  height: 28px; padding: 0 9px; border: 1px solid var(--border-strong); border-radius: var(--r-pill);
+  background: transparent; color: var(--text-dim); font: inherit; font-size: var(--fs-sm); white-space: nowrap; cursor: pointer;
+}
+.cw-btn:hover, .cw-toggle:hover, .cw-save:hover { border-color: var(--cw); color: var(--text); }
+.cw-btn:disabled, .cw-icon:disabled { opacity: .45; cursor: default; }
+.cw-btn.primary { border-color: var(--cw); background: var(--cw); color: var(--surface); font-weight: 600; }
+.cw-toggle[aria-pressed="true"] { border-color: var(--cw); background: color-mix(in srgb, var(--cw) 18%, transparent); color: var(--text); font-weight: 600; }
+.cw-rate { padding: 0 6px; background: var(--surface); }
+.cw-reveal { align-self: flex-start; border-color: var(--cw); color: var(--cw); font-weight: 600; }
+/* Secondary actions: icon + text, a hover tint, no outline. */
+.cw-plain, .cw-icon { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 var(--sp-2); border: none; border-radius: var(--r-sm); background: transparent; color: var(--text-dim); font: inherit; font-size: var(--fs-sm); white-space: nowrap; cursor: pointer; }
+.cw-plain:hover, .cw-icon:hover:not(:disabled) { background: var(--surface-2); color: var(--text); }
+.cw-icon { justify-content: center; width: 28px; padding: 0; }
+.cw-plain[hidden] { display: none; }
+.cw-status, .cw-count, .cw-help, .cw-craft-source { color: var(--text-faint); font-size: var(--fs-sm); line-height: 1.45; }
+.cw-help.faint { opacity: .8; }
+.cw-sub { color: var(--text-faint); font-size: var(--fs-xs); font-weight: 650; letter-spacing: .02em; text-transform: uppercase; }
+.cw-play { display: flex; flex-direction: column; gap: 6px; }
+
+/* Writing */
+.cw-copy { display: flex; flex-direction: column; gap: 6px; }
+.cw-label, .cw-h { color: var(--text); font-size: var(--fs-md); font-weight: 650; }
+.cw-area, .cw-topic, .cw-hint-input, .cw-picker-input {
+  width: 100%; padding: 9px 11px; border: 1px solid var(--border-strong); border-radius: var(--r-sm);
+  background: var(--bg); color: var(--text); font: var(--fs-xl)/1.55 "Spectral", Georgia, serif;
+}
+.cw-area { min-height: 120px; resize: vertical; }
+.cw-topic, .cw-hint-input, .cw-picker-input { padding: 6px 9px; font: inherit; font-size: var(--fs-md); }
+.cw-area:focus, .cw-topic:focus, .cw-hint-input:focus, .cw-picker-input:focus { outline: 2px solid var(--cw); outline-offset: 0; }
+.cw-warn { padding: 6px 9px; border-radius: var(--r-sm); background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--text); font-size: var(--fs-sm); line-height: 1.45; }
+
+/* The X-ray */
+.cw-craft, .cw-step, .cw-settings { border-radius: var(--r-sm); background: var(--surface-2); }
+.cw-craft > summary, .cw-step > summary, .cw-settings > summary, .cw-fold > summary { padding: var(--sp-2) var(--sp-3); color: var(--text); font-size: var(--fs-md); font-weight: 600; cursor: pointer; }
+.cw-craft-body, .cw-step { display: flex; flex-direction: column; gap: var(--sp-2); }
+.cw-craft-body { padding: 0 var(--sp-3) var(--sp-3); }
+.cw-step[open] { padding-bottom: var(--sp-3); }
+.cw-step > :not(summary) { margin: 0 var(--sp-3); }
+.cw-type { color: var(--text-faint); font-size: var(--fs-xs); font-weight: 650; letter-spacing: .02em; text-transform: uppercase; }
+.cw-type.l-structure { color: var(--cw-structure); } .cw-type.l-sound { color: var(--cw-sound); } .cw-type.l-figures { color: var(--cw-figures); } .cw-type.l-word { color: var(--cw-word); }
+/* Layers, one at a time: a row of text tabs, the chosen one filled. */
+.cw-layers { display: flex; flex-wrap: wrap; gap: 2px; }
+.cw-layer { height: 26px; padding: 0 var(--sp-2); border: none; border-radius: var(--r-sm); background: transparent; color: var(--text-dim); font: inherit; font-size: var(--fs-sm); white-space: nowrap; cursor: pointer; }
+.cw-layer:hover { background: var(--surface-3); color: var(--text); }
+.cw-layer.empty { opacity: .5; }
+.cw-layer.on { background: var(--surface-3); color: var(--text); font-weight: 650; box-shadow: inset 0 -2px 0 var(--cw); }
+.cw-layer.on.l-structure { box-shadow: inset 0 -2px 0 var(--cw-structure); } .cw-layer.on.l-sound { box-shadow: inset 0 -2px 0 var(--cw-sound); }
+.cw-layer.on.l-figures { box-shadow: inset 0 -2px 0 var(--cw-figures); } .cw-layer.on.l-word { box-shadow: inset 0 -2px 0 var(--cw-word); }
+/* The rhythm strip (a bar per sentence) and the arc beneath it. */
+.cw-strips { display: flex; flex-direction: column; gap: 3px; }
+.cw-rhythm { display: flex; align-items: flex-end; gap: 2px; height: 40px; }
+.cw-bar { flex: 1 1 0; min-width: 4px; height: calc(var(--h) * 100%); padding: 0; border: none; border-radius: 2px 2px 0 0; background: color-mix(in srgb, var(--text-faint) 45%, transparent); cursor: pointer; }
+.cw-bar:hover { background: var(--text-dim); }
+.cw-bar.on { background: var(--cw); }
+.cw-bar:focus-visible { outline: 2px solid var(--cw); outline-offset: 1px; }
+.cw-arc { display: flex; gap: 2px; }
+.cw-arc-part { display: flex; flex: 1 1 0; flex-direction: column; min-width: 0; padding: 3px var(--sp-1) 0; border-top: 2px solid var(--border-strong); }
+.cw-arc-part b, .cw-arc-part small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cw-arc-part b { color: var(--text-dim); font-size: var(--fs-xs); font-weight: 650; text-transform: capitalize; }
+.cw-arc-part small { color: var(--text-faint); font-size: var(--fs-xs); }
+.cw-arc-part:is(.r-hook, .r-turn, .r-payoff) { border-top-color: var(--cw); }
+/* One sentence at a time: its marks named, its frame, what each mark does. */
+.cw-xcard { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3) var(--sp-3); border-radius: var(--r-sm); background: var(--surface); }
+.cw-xnav { display: flex; align-items: center; gap: var(--sp-1); margin: 0 calc(-1 * var(--sp-2)); }
+.cw-xpos { flex: 1; color: var(--text-faint); font-size: var(--fs-sm); text-align: center; }
+.cw-xsent { font: var(--fs-xl)/1.75 "Spectral", Georgia, serif; }
+.cw-xframe { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-1); padding-top: var(--sp-2); border-top: 1px solid var(--border); }
+.cw-xframe .cw-plain { margin-left: calc(-1 * var(--sp-2)); }
+.cw-xprev { color: var(--text-faint); font: var(--fs-md)/1.5 "Spectral", Georgia, serif; }
+.cw-xmarks, .cw-spot-marks, .cw-lines { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.cw-xmarks li, .cw-spot-marks li { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+/* A frame: fixed words as they are, slots set apart (a tint and the role name in italics, no brackets). */
+.cw-frame, .today-frame-text { color: var(--text); font: var(--fs-lg)/1.7 "Spectral", Georgia, serif; overflow-wrap: anywhere; }
+.cw-slot { padding: 1px 5px; border-radius: 4px; background: color-mix(in srgb, var(--cw) 16%, transparent); color: var(--cw); font: italic 600 var(--fs-md)/1 var(--font-ui); white-space: nowrap; }
+.cw-fold > summary { padding: var(--sp-1) 0; color: var(--text-dim); font-size: var(--fs-sm); font-weight: 600; }
+.cw-fold[open] > summary { margin-bottom: var(--sp-2); }
+.cw-craft-list, .cw-swipe-list { display: flex; flex-direction: column; gap: 6px; list-style: none; padding: 0; margin: 0; }
+.cw-craft-item { display: flex; align-items: flex-start; gap: 6px; padding: 7px var(--sp-2); border-left: 3px solid var(--cw); border-radius: var(--r-sm); background: var(--surface); }
+.cw-craft-item.l-structure { border-left-color: var(--cw-structure); } .cw-craft-item.l-sound { border-left-color: var(--cw-sound); }
+.cw-craft-item.l-figures { border-left-color: var(--cw-figures); } .cw-craft-item.l-word { border-left-color: var(--cw-word); }
+.cw-craft-text { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+.cw-quote { color: var(--text); font-family: "Spectral", Georgia, serif; font-size: var(--fs-lg); line-height: 1.45; white-space: pre-wrap; }
+.cw-note { color: var(--text-dim); font-size: var(--fs-sm); line-height: 1.45; }
+.cw-save { flex: none; height: 24px; padding: 0 var(--sp-2); font-size: var(--fs-xs); }
+.cw-settings { display: flex; flex-direction: column; gap: 6px; background: var(--surface); }
+.cw-settings[open] { padding-bottom: var(--sp-2); }
+.cw-settings > :not(summary) { margin: 0 var(--sp-2); }
+.cw-model, .cw-device { min-height: 28px; border: 1px solid var(--border-strong); border-radius: var(--r-sm); background: var(--bg); color: var(--text); font: inherit; font-size: var(--fs-sm); }
+
+/* Spot: name what you see, then reveal */
+.cw-spot-pick { display: flex; flex-direction: column; gap: 6px; }
+.cw-spot-text { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); border-radius: var(--r-sm); background: var(--surface); color: var(--text); font: var(--fs-lg)/1.75 "Spectral", Georgia, serif; cursor: text; }
+.cw-spot-text ::selection { background: color-mix(in srgb, var(--cw) 30%, transparent); }
+.cw-spot-sel { color: var(--text); font: var(--fs-lg)/1.45 "Spectral", Georgia, serif; }
+.cw-picker { display: flex; flex-direction: column; gap: var(--sp-1); }
+.cw-picker-list { display: flex; flex-direction: column; max-height: 200px; overflow-y: auto; padding: var(--sp-1); border-radius: var(--r-sm); background: var(--surface); scrollbar-width: thin; }
+.cw-picker-layer { padding: 6px var(--sp-2) 2px; color: var(--text-faint); font-size: var(--fs-xs); font-weight: 650; letter-spacing: .02em; text-transform: uppercase; }
+.cw-picker-layer.l-structure { color: var(--cw-structure); } .cw-picker-layer.l-sound { color: var(--cw-sound); } .cw-picker-layer.l-figures { color: var(--cw-figures); } .cw-picker-layer.l-word { color: var(--cw-word); }
+.cw-picker-item { display: flex; align-items: baseline; gap: var(--sp-2); width: 100%; min-height: 28px; padding: 3px var(--sp-2); border: none; border-radius: var(--r-sm); background: transparent; color: var(--text); font: inherit; font-size: var(--fs-md); text-align: left; cursor: pointer; }
+.cw-picker-item small { overflow: hidden; min-width: 0; color: var(--text-faint); font-size: var(--fs-xs); text-overflow: ellipsis; white-space: nowrap; }
+.cw-picker-item:hover, .cw-picker-item[aria-selected="true"] { background: var(--accent-soft); }
+.cw-spot-marks li { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: var(--sp-2); }
+.cw-spot-marks .cw-quote { flex: 1; min-width: 0; font-size: var(--fs-md); }
+.cw-spot-marks .cw-note { flex-basis: 100%; }
+.cw-compare { display: flex; flex-direction: column; gap: 6px; padding: var(--sp-2) var(--sp-3) var(--sp-3); border-radius: var(--r-sm); background: var(--surface); }
+
+/* The Franklin method */
+.cw-franklin { display: flex; flex-direction: column; gap: var(--sp-2); }
+.cw-hint-list, .cw-hints-shown, .cw-skeleton { display: flex; flex-direction: column; gap: 6px; padding-left: 22px !important; color: var(--text-dim); font-size: var(--fs-sm); line-height: 1.45; }
+.cw-hint { display: flex; flex-direction: column; gap: var(--sp-1); }
+.cw-sent { color: var(--text-dim); font-family: "Spectral", Georgia, serif; font-size: var(--fs-lg); }
+.cw-fill-list { display: flex; flex-direction: column; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.cw-fill-item { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: var(--sp-2) var(--sp-3); border-radius: var(--r-sm); background: var(--surface); }
+.cw-fill-item .cw-plain, .cw-mylines .cw-plain { margin-left: calc(-1 * var(--sp-2)); }
+.cw-whole { display: flex; flex-direction: column; gap: 6px; }
+.cw-lines li { padding-left: var(--sp-3); border-left: 2px solid var(--cw); color: var(--text); font: var(--fs-md)/1.5 "Spectral", Georgia, serif; }
+.cw-linebox { display: flex; flex-direction: column; align-self: stretch; gap: 6px; animation: view-in var(--dur) var(--ease-out); } /* arrives like a menu */
+.cw-line-input { min-height: 0; font-size: var(--fs-lg); }
+
+/* The swipe file: a frame library */
+.cw-filters { display: flex; flex-direction: column; gap: 6px; }
+.cw-filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+.cw-device { flex: 1 1 160px; min-width: 0; }
+.cw-swipe-item { display: flex; flex-direction: column; gap: var(--sp-1); padding: var(--sp-2) var(--sp-3); border-radius: var(--r-sm); background: var(--surface-2); }
+.cw-swipe-item .cw-frame { padding-top: 2px; }
+.cw-entry-actions { display: flex; flex-wrap: wrap; gap: var(--sp-1); }
+.cw-entry-actions .cw-open { margin: 0 0 0 calc(-1 * var(--sp-2)); padding: 3px var(--sp-2); }
+.cw-mylines { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-1); padding-top: var(--sp-1); border-top: 1px solid var(--border); }
+.cw-mylines .cw-lines { align-self: stretch; }
+
+/* The Copywork notebook's home card, at the top of its list */
+.cw-home { display: flex; flex-direction: column; gap: var(--sp-2); margin: 0 0 var(--sp-2); padding: var(--sp-3); border-left: 3px solid var(--cw); border-radius: var(--r-sm); background: var(--surface-2); list-style: none; }
+.cw-home .cw-kicker { font-size: var(--fs-md); }
+.cw-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.cw-stat { display: flex; flex-direction: column; min-width: 0; }
+.cw-stat strong { overflow: hidden; color: var(--text); font-size: var(--fs-lg); font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
+.cw-stat span { color: var(--text-faint); font-size: var(--fs-xs); }
+.cw-home .cw-btn { height: 26px; }
+@media (max-width: 300px) { .cw-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Today: one quiet line with the day's frame; opening it gives a box for one sentence */
+.today-frame { display: flex; flex-direction: column; gap: 6px; }
+.today-frame-open { display: flex; align-items: baseline; gap: var(--sp-2); width: 100%; min-width: 0; min-height: 30px; padding: var(--sp-1) var(--sp-2); border: none; border-radius: var(--r-sm); background: transparent; color: var(--text-dim); font: inherit; font-size: var(--fs-sm); text-align: left; cursor: pointer; }
+.today-frame-open:hover { background: var(--surface-2); }
+.today-frame-label { flex: none; color: var(--cw); font-weight: 650; }
+.today-frame-open .today-frame-text { flex: 1; overflow: hidden; min-width: 0; font-size: var(--fs-md); line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
+.today-frame-open .cw-slot { font-size: var(--fs-sm); }
+.today-frame-go { display: flex; flex: none; align-self: center; color: var(--text-faint); }
+.today-frame-open:hover .today-frame-go { color: var(--text); }
+.today-frame .cw-linebox { padding: 0 var(--sp-2) var(--sp-2); }
+
+/* Notes' "/" menu: the saved frames (panel/writing.js) */
+.note-slash.frames { width: min(300px, calc(100% - 16px)); }
+.note-slash-item.frame { flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; padding: var(--sp-1) var(--sp-2); }
+.note-slash-item.frame span { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-family: "Spectral", Georgia, serif; line-height: 1.35; }
+.note-slash-item.frame kbd { font: var(--fs-xs) var(--font-ui); }
+.note-slash-item.none { cursor: default; color: var(--text-faint); white-space: normal; }
+
+/* Motion (tokens and keyframes from sidepanel.css "Motion system"). The view arrives like every view;
+   folds grow with the shared fold rule. The sentence being studied never slides: moving to another
+   sentence with ‹ › cross-fades it (panel/copywork.js adds .changed only when the sentence changes). */
+.cw-xsent.changed, .cw-xframe.changed { animation: fade-in var(--dur) var(--ease-out); }
+/* The writing box under a frame arrives like a menu (its animation is in the .cw-linebox rule above). */

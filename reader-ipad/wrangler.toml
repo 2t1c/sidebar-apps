@@ -1,0 +1,47 @@
+# Cloudflare Worker for the Reader (the Node server in server/ keeps working as before).
+# Secrets are NOT here: set them with `npx wrangler secret put READER_SECRET` and
+# `npx wrangler secret put OPENROUTER_API_KEY`. See logs/cloudflare-port-report.md.
+name = "reader-ipad"
+main = "worker/index.mjs"
+compatibility_date = "2025-09-01"
+workers_dev = true
+# No second address per version: an old version would keep accepting an old READER_SECRET.
+preview_urls = false
+
+# The PWA's files (app/). The Worker runs first on every request, checks the secret path and
+# then asks ASSETS for the file, so nothing is served outside /r/<READER_SECRET>/.
+[assets]
+directory = "./app"
+binding = "ASSETS"
+run_worker_first = true
+html_handling = "none"
+not_found_handling = "none"
+
+# Books, parsed text, chapter audio, live speech pieces and the small JSON state.
+[[r2_buckets]]
+binding = "BOOKS"
+bucket_name = "reader-ipad"
+
+# Non-secret settings (strings).
+[vars]
+TZ = "Asia/Saigon"
+AUDIO_DAILY_CAP_USD = "5"
+AUDIO_REQUEST_CAP_USD = "2"
+MAX_UPLOAD_MB = "95"
+# TTS_MODEL = "microsoft/mai-voice-2.1-flash"
+# TTS_VOICE = "en-US-Harper:MAI-Voice-2.1-Flash"
+
+# Drives chapter audio that's still being made (see worker/index.mjs).
+[triggers]
+crons = ["* * * * *"]
+
+# Off: a log line can carry the request's address, and the secret in it is the only credential. For error logs while debugging, set the first two `enabled` to true, deploy, and set them back after (keep invocation logs and traces off).
+[observability]
+enabled = false
+
+[observability.logs]
+enabled = false
+invocation_logs = false
+
+[observability.traces]
+enabled = false

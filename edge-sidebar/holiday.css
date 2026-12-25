@@ -1,0 +1,87 @@
+/* The holiday layer (panel/holiday.js): lights, snow and the countdown, 1 December to 6 January.
+   The one place where decoration, a glow and colours of its own are allowed (the user asked for
+   Christmas; HANDOFF.md, "Winter and the holidays"). It only ever draws behind things: no clicks,
+   no room taken, nothing in the notes editor or while a round runs. */
+:root {
+  --holiday-0: #ef4f5c; /* lit bulbs: red, gold, green, candle, ice */
+  --holiday-1: #ffc857;
+  --holiday-2: #4cc47f;
+  --holiday-3: #ffe9bd;
+  --holiday-4: #86c5f2;
+  --holiday-wire: #5c7a68;
+  --holiday-snow: #e9f2ee;
+  --holiday-snow-opacity: .38;
+  --holiday-leaf: #5fae80;
+}
+:root[data-theme="parchment"] {
+  --holiday-0: #d32746; /* warmer by day: red, gold, berry, candle, green */
+  --holiday-1: #eda21b;
+  --holiday-2: #b5123c;
+  --holiday-3: #f0b556;
+  --holiday-4: #2c9a5c;
+  --holiday-wire: #4f6d5d;
+  --holiday-snow: #6f9788;
+  --holiday-snow-opacity: .6;
+  --holiday-leaf: #2f7d55;
+}
+
+/* The string hangs in the 8px above the title row's controls and the rail, and paints behind both. */
+.holiday-lights { position: absolute; inset: 0 0 auto; height: 20px; overflow: hidden; pointer-events: none; transition: opacity var(--dur-slow) var(--ease); }
+.holiday-lights > svg { position: absolute; inset: 0; display: block; }
+.holiday-wire { fill: none; stroke: var(--holiday-wire); stroke-width: .9; }
+.holiday-cap { fill: var(--holiday-wire); }
+.holiday-bulb { opacity: .5; }
+.holiday-lights .c0 { color: var(--holiday-0); fill: currentColor; }
+.holiday-lights .c1 { color: var(--holiday-1); fill: currentColor; }
+.holiday-lights .c2 { color: var(--holiday-2); fill: currentColor; }
+.holiday-lights .c3 { color: var(--holiday-3); fill: currentColor; }
+.holiday-lights .c4 { color: var(--holiday-4); fill: currentColor; }
+.holiday-glint { fill: #fff; opacity: .75; }
+.holiday-lights.playing .holiday-lit { animation: holiday-twinkle 6s 4; }
+/* Whole turns that start and end lit, all over within 25s (PLAY_MS in holiday-model.js). */
+.holiday-lights.playing .p1 { animation-duration: 7.5s; animation-iteration-count: 3; animation-delay: .9s; }
+.holiday-lights.playing .p2 { animation-duration: 5.5s; animation-delay: 2.1s; }
+.holiday-lights.playing .p3 { animation-duration: 7.8s; animation-iteration-count: 3; animation-delay: 1.4s; }
+.holiday-lights.playing .p4 { animation-duration: 7.2s; animation-iteration-count: 3; animation-delay: 3s; }
+@keyframes holiday-twinkle { 0%, 30%, 100% { opacity: 1; animation-timing-function: steps(8); } 62% { opacity: .3; animation-timing-function: steps(8, start); } }
+
+/* Snow: behind Today's content (its cards and the calendar cover it), faint enough to read through.
+   Each flake drifts on from where it rests, fades, and comes down again to the same place. */
+.holiday-snow { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.holiday-snow i { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, var(--holiday-snow) 20%, transparent); opacity: var(--holiday-snow-opacity); }
+.holiday-snow i.crystal { border-radius: 0; background: none; }
+.holiday-snow svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--holiday-snow); stroke-width: 1.5; stroke-linecap: round; }
+.holiday-snow.playing i { animation: holiday-fall 24s linear; }
+@keyframes holiday-fall {
+  0% { transform: none; animation-timing-function: cubic-bezier(.45, 0, .85, .75); }
+  30% { opacity: 0; transform: translate(var(--drift), 10vh) rotate(40deg); animation-timing-function: step-end; }
+  30.01% { opacity: 0; transform: translate(calc(var(--drift) * -1), -30vh) rotate(-80deg); animation-timing-function: cubic-bezier(.3, .5, .6, 1); }
+  45% { opacity: var(--holiday-snow-opacity); }
+  100% { transform: none; }
+}
+
+/* The days left: a quiet line under the date, with the one hand-drawn touch. */
+#today-holiday { display: flex; grid-column: 1 / -1; align-items: center; gap: 6px; margin: 2px 0 0; color: var(--text-dim); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.holiday-holly { flex: none; }
+/* On snow the line is a small berry-washed tag; it keeps the same height and left edge. */
+:root[data-theme="parchment"] #today-holiday { justify-self: start; margin-left: -6px; padding: 0 10px 0 6px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--berry) 9%, transparent); color: var(--text); }
+.holiday-holly .leaf { fill: var(--holiday-leaf); }
+.holiday-holly .vein { fill: none; stroke: var(--bg); stroke-width: .7; stroke-linecap: round; opacity: .55; }
+.holiday-holly .berry { fill: var(--berry); stroke: var(--bg); stroke-width: .6; }
+
+/* Quiet times: writing a note, and a round under way. The countdown keeps its line, so the timer
+   card lands exactly where the Now card was. */
+#app:has(#clip-view:not([hidden]) #note-editor:not([hidden]), #focus-pulse.running) .holiday-lights { visibility: hidden; opacity: 0; }
+#app:has(#focus-pulse.running) :is(.holiday-snow, #today-holiday) { visibility: hidden; }
+html.writing-focus .holiday-lights { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .holiday-lights.playing .holiday-lit { animation: none; }
+  .holiday-snow { display: none; }
+}
+
+/* The switch, under Appearance in Manage apps. */
+.manage-holiday { cursor: pointer; }
+.manage-holiday small { display: block; margin-top: 2px; color: var(--text-faint); font-size: var(--fs-sm); }
+.manage-holiday input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.manage-holiday input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

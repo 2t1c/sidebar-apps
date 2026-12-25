@@ -1,0 +1,3 @@
+# Never uploaded with the app (wrangler): files tools leave behind.
+.*
+**/.*

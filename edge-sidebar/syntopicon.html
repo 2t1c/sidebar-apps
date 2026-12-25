@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Research</title>
+  <script src="theme-boot.js"></script>
+  <link rel="stylesheet" href="vendor/fonts/spectral.css" />
+  <link rel="stylesheet" href="syntopicon.css" />
+  <link rel="stylesheet" href="research.css" />
+</head>
+<body>
+  <!-- syntopicon.html: your projects; ?project=ID: a project's research view (stages, question bar,
+       Reader panes, canvas); ?book=ID: a book's own canvas beside it; ?topics=1: the Syntopicon. -->
+  <header class="syn-top">
+    <a id="syn-home-link" class="syn-home-link" href="syntopicon.html">Projects</a>
+    <h1 id="syn-title" class="syn-title"></h1>
+    <nav id="syn-stages" class="syn-stages" aria-label="Stages" hidden></nav>
+    <details id="syn-more" class="syn-more" hidden>
+      <summary class="syn-link" title="Canvas, AI re-rank, the Syntopicon">More</summary>
+      <div class="syn-menu" role="menu">
+        <button type="button" id="syn-canvas-toggle" class="syn-menu-item" aria-pressed="false">Canvas in a pane</button>
+        <button type="button" id="syn-play-passages" class="syn-menu-item syn-play-passages" title="Listen to the question's passages in order, pane to pane">▶ Play passages</button>
+        <button type="button" id="syn-jump" class="syn-menu-item" title="Each pane goes back to its best passage for the question">Back to #1 in every pane</button>
+        <label class="syn-menu-item syn-ai" title="Re-rank the top passages with a cheap AI model (it only orders them; it never answers)"><input type="checkbox" id="syn-ai" /> AI re-rank <span class="syn-hint">orders passages only · about $0.003 a question</span></label>
+        <label class="syn-menu-item syn-ai" title="With an OpenRouter key: a cheap AI model lists related words to search for (never an answer); without, Apple's on-device model or your sources' own words do"><input type="checkbox" id="syn-ai-expand" checked /> AI related words <span class="syn-hint">words only · under $0.001 a question</span></label>
+        <a class="syn-menu-item" href="syntopicon.html?topics=1">Syntopicon <span class="syn-hint">topics across all projects</span></a>
+        <a class="syn-menu-item" href="syntopicon.html#settings">Question shortcuts</a>
+      </div>
+    </details>
+    <a id="syn-topics-link" class="syn-link" href="syntopicon.html?topics=1">Syntopicon</a>
+  </header>
+  <div id="syn-qbar" class="syn-qbar" hidden>
+    <div class="syn-qwrap">
+      <input id="syn-q" class="syn-q" type="text" autocomplete="off" spellcheck="false" aria-label="Question" placeholder="Ask a question about your sources, e.g. practice -> talent" />
+      <p id="syn-q-expansion" class="syn-q-expansion" aria-live="polite"></p>
+      <div id="syn-q-terms" class="syn-q-terms" aria-label="Related words also searched" hidden></div>
+      <ul id="syn-q-suggest" class="syn-q-suggest qbox-suggest" role="listbox" hidden></ul>
+    </div>
+    <button type="button" id="syn-find" class="syn-primary" title="Find and mark the passages to read in every source (Enter)">Ask</button>
+    <button type="button" id="syn-help" class="syn-icon-btn" aria-expanded="false" aria-controls="syn-cheat" title="Shortcuts">?</button>
+    <span id="syn-cost" class="syn-cost"></span>
+    <div id="syn-cheat" class="syn-cheat" role="dialog" aria-label="Shortcuts" hidden></div>
+  </div>
+  <main id="syn-main" class="syn-main">
+    <aside id="syn-stage" class="syn-stage" hidden></aside>
+    <section id="syn-panes" class="syn-panes" aria-label="Sources" hidden></section>
+    <section id="syn-page" class="syn-page"></section>
+  </main>
+  <p id="syn-toast" class="qbox-toast" role="status" hidden></p>
+  <script src="listen-model.js"></script>
+  <script src="book-store.js"></script>
+  <script src="clipdb.js"></script>
+  <script src="search-index.js"></script>
+  <script src="keywords-model.js"></script>
+  <script src="canvas-model.js"></script>
+  <script src="projects-model.js"></script>
+  <script src="projects-store.js"></script>
+  <script src="question-templates.js"></script>
+  <script src="inspect-model.js"></script>
+  <script src="rerank-model.js"></script>
+  <script src="semantic-model.js"></script>
+  <script src="semantic-client.js"></script>
+  <script src="question-box.js"></script>
+  <script src="canvas.js"></script>
+  <script src="syntopicon.js"></script>
+</body>
+</html>

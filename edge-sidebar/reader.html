@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Reader</title>
+  <script src="theme-boot.js"></script>
+  <!-- The look (theme, font, line width and spacing) before the first paint; its menu rows once the page is in. -->
+  <script src="reader-look-model.js"></script>
+  <script src="reader-look.js"></script>
+  <link rel="stylesheet" href="vendor/fonts/spectral.css" />
+  <link rel="stylesheet" href="reader.css" />
+  <link rel="stylesheet" href="copywork.css" />
+  <link rel="stylesheet" href="research.css" />
+</head>
+<body>
+  <header class="reader-top">
+    <button type="button" id="reader-toc-toggle" class="reader-icon" title="Contents" aria-label="Contents" aria-expanded="false" aria-controls="reader-toc" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+    <div class="reader-heading"><span id="reader-book"></span><span id="reader-chapter"></span></div>
+    <span id="reader-stats" class="reader-stats" hidden></span>
+    <!-- PDF books: their text, or their own pages (zoom and page colours while the pages show). -->
+    <div id="reader-pdf-tools" class="reader-pdf-tools" role="group" aria-label="Zoom" hidden>
+      <button type="button" id="reader-zoom-out" class="reader-icon" title="Zoom out (−)" aria-label="Zoom out"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg></button>
+      <button type="button" id="reader-zoom-fit" class="reader-zoom-fit">Fit</button>
+      <button type="button" id="reader-zoom-in" class="reader-icon" title="Zoom in (+)" aria-label="Zoom in"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button>
+      <button type="button" id="reader-pdf-tone" class="reader-icon reader-pdf-tone" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></svg></button>
+    </div>
+    <div id="reader-view" class="reader-view" role="group" aria-label="View" hidden>
+      <button type="button" data-view="text" aria-pressed="true" title="The book's text, laid out for reading">Text</button>
+      <button type="button" data-view="pdf" aria-pressed="false" title="The PDF's own pages">PDF pages</button>
+    </div>
+    <button type="button" id="reader-search-toggle" class="reader-icon" title="Search (⌘F or /)" aria-label="Search" aria-expanded="false" aria-controls="reader-search-panel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg></button>
+    <button type="button" id="reader-hl-toggle" class="reader-icon reader-hl-toggle" title="Highlights (H)" aria-label="Highlights" aria-expanded="false" aria-controls="reader-hl-panel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 4.5 5 5L10 19H5v-5z"/><path d="M4 21h16"/></svg><span id="reader-hl-count"></span></button>
+    <button type="button" id="reader-bm-toggle" class="reader-icon reader-hl-toggle" title="Bookmarks (⇧B)" aria-label="Bookmarks" aria-expanded="false" aria-controls="reader-bm-panel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4.2L6 20V5a1 1 0 0 1 1-1Z"/></svg><span id="reader-bm-count"></span></button>
+    <!-- Aa: how the text looks (text size; theme, font, line width, spacing: reader-look.js). Opens like ⋯. -->
+    <div class="reader-aa">
+      <button type="button" id="reader-aa-toggle" class="reader-icon reader-aa-toggle" title="Text size, theme and font" aria-label="Text and theme" aria-expanded="false" aria-controls="reader-aa-menu"><span aria-hidden="true">Aa</span></button>
+      <div id="reader-aa-menu" class="reader-more-menu reader-floating" role="group" aria-label="Text and theme">
+        <div id="reader-size" class="reader-size" role="group" aria-label="Text size">
+          <span class="reader-size-label">Text size</span>
+          <button type="button" id="reader-size-down" class="reader-icon reader-size-btn" title="Smaller text" aria-label="Smaller text"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg></button>
+          <span id="reader-size-value" class="reader-size-value" aria-live="polite"></span>
+          <button type="button" id="reader-size-up" class="reader-icon reader-size-btn" title="Larger text" aria-label="Larger text"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button>
+        </div>
+        <!-- The look (reader-look.js): each row is one choice; the pressed button is the one in use. -->
+        <div id="reader-look" class="reader-look" role="group" aria-label="Look">
+          <div class="reader-look-row" role="group" aria-label="Theme"><span class="reader-size-label">Theme</span>
+            <button type="button" class="reader-look-btn" data-look="theme" data-value="auto" title="Same as the app" aria-label="Theme: same as the app"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></svg></button>
+            <button type="button" class="reader-look-btn" data-look="theme" data-value="light" title="Light" aria-label="Theme: light"><span class="reader-look-swatch light" aria-hidden="true"></span></button>
+            <button type="button" class="reader-look-btn" data-look="theme" data-value="sepia" title="Sepia" aria-label="Theme: sepia"><span class="reader-look-swatch sepia" aria-hidden="true"></span></button>
+            <button type="button" class="reader-look-btn" data-look="theme" data-value="dark" title="Dark" aria-label="Theme: dark"><span class="reader-look-swatch dark" aria-hidden="true"></span></button>
+          </div>
+          <div class="reader-look-row" role="group" aria-label="Font"><span class="reader-size-label">Font</span>
+            <button type="button" class="reader-look-btn reader-look-font" data-look="font" data-value="spectral" title="Spectral" aria-label="Font: Spectral">Aa</button>
+            <button type="button" class="reader-look-btn reader-look-font" data-look="font" data-value="iowan" title="Iowan" aria-label="Font: Iowan">Aa</button>
+            <button type="button" class="reader-look-btn reader-look-font" data-look="font" data-value="sans" title="Sans" aria-label="Font: Sans">Aa</button>
+            <button type="button" class="reader-look-btn reader-look-font" data-look="font" data-value="easy" title="Easy to read: wide, clear letters" aria-label="Font: easy to read">Aa</button>
+          </div>
+          <div class="reader-look-row" role="group" aria-label="Line width"><span class="reader-size-label">Line width</span>
+            <button type="button" class="reader-look-btn" data-look="width" data-value="narrow" title="Narrow lines" aria-label="Line width: narrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 7h6M9 12h6M9 17h6"/></svg></button>
+            <button type="button" class="reader-look-btn" data-look="width" data-value="medium" title="Medium lines" aria-label="Line width: medium"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 7h12M6 12h12M6 17h12"/></svg></button>
+            <button type="button" class="reader-look-btn" data-look="width" data-value="wide" title="Wide lines" aria-label="Line width: wide"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
+          </div>
+          <div class="reader-look-row" role="group" aria-label="Line spacing"><span class="reader-size-label">Line spacing</span>
+            <button type="button" class="reader-look-btn" data-look="spacing" data-value="tight" title="Tight" aria-label="Line spacing: tight"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 8.5h14M5 12h14M5 15.5h14"/></svg></button>
+            <button type="button" class="reader-look-btn" data-look="spacing" data-value="normal" title="Normal" aria-label="Line spacing: normal"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 6.5h14M5 12h14M5 17.5h14"/></svg></button>
+            <button type="button" class="reader-look-btn" data-look="spacing" data-value="loose" title="Loose" aria-label="Line spacing: loose"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 4.5h14M5 12h14M5 19.5h14"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- More (⋯): what a reader sets once or rarely. Closed by a class, never [hidden]: the research
+         panes list these buttons (reader-research.js headControls) and click them by index. -->
+    <div class="reader-more">
+      <button type="button" id="reader-more-toggle" class="reader-icon" title="More" aria-label="More" aria-expanded="false" aria-controls="reader-more-menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/></svg></button>
+      <div id="reader-more-menu" class="reader-more-menu reader-floating" role="group" aria-label="More">
+        <button type="button" id="reader-layout" class="reader-icon reader-more-item" title="Scroll instead of pages" aria-label="Scroll instead of pages"></button>
+        <button type="button" id="reader-peripheral" class="reader-icon reader-more-item" aria-pressed="false" aria-label="Peripheral reading: off"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.2"/><path d="M3 4.5l1.5 1.5M21 4.5L19.5 6M3 19.5L4.5 18M21 19.5L19.5 18"/></svg></button>
+        <button type="button" id="reader-focus-line" class="reader-icon reader-more-item" aria-pressed="false" aria-label="Focus line: off" title="Dim everything but the line you are reading"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 6h14M5 18h14" opacity=".4"/><path d="M3 12h18"/></svg></button>
+        <a id="reader-original" class="reader-original reader-more-item" target="_blank" rel="noopener noreferrer" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span>Original page</span></a>
+        <button type="button" id="reader-ocr" class="reader-icon reader-more-item" title="Recognise text (OCR)" aria-label="Recognise text (OCR)" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 9h8M8 12h8M8 15h5"/></svg></button>
+        <button type="button" id="reader-help-toggle" class="reader-icon reader-more-item" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts" aria-expanded="false" aria-controls="reader-help"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.7 9.6a2.4 2.4 0 1 1 3.3 2.2c-.6.3-1 .8-1 1.4v.5"/><circle cx="12" cy="16.6" r=".9" fill="currentColor" stroke="none"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <aside id="reader-toc" aria-label="Contents" hidden>
+    <div class="reader-hl-head"><h2>Contents</h2><button type="button" id="reader-toc-close" class="reader-icon" title="Close (Esc)" aria-label="Close contents"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <ol id="reader-toc-list"></ol>
+  </aside>
+  <aside id="reader-hl-panel" class="reader-hl-panel" aria-label="Highlights" hidden>
+    <div class="reader-hl-head"><h2>Highlights</h2><button type="button" id="reader-hl-send" class="reader-hl-send" title="Write these highlights and notes into a note in the sidebar's Notes (notebook “Highlights”)">Send to Notes</button><button type="button" id="reader-hl-close" class="reader-icon" title="Close" aria-label="Close highlights"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <p id="reader-hl-empty" class="reader-hl-empty">Select text to highlight it or add a note.</p>
+    <ol id="reader-hl-list"></ol>
+  </aside>
+  <!-- Search in this book or article (reader-search.js): matches in reading order; Enter goes to the next. -->
+  <aside id="reader-search-panel" class="reader-hl-panel reader-search-panel" aria-label="Search" hidden>
+    <div class="reader-hl-head"><h2>Search</h2><button type="button" id="reader-search-close" class="reader-icon" title="Close (Esc)" aria-label="Close search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="reader-search-row">
+      <input type="search" id="reader-search-input" class="reader-search-input" placeholder="Find in this book" aria-label="Find in this book" autocomplete="off" spellcheck="false" />
+      <button type="button" id="reader-search-prev" class="reader-icon" title="Previous match (⇧Enter)" aria-label="Previous match"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>
+      <button type="button" id="reader-search-next" class="reader-icon" title="Next match (Enter)" aria-label="Next match"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    </div>
+    <p id="reader-search-summary" class="reader-search-summary" role="status" aria-live="polite" hidden></p>
+    <p id="reader-search-empty" class="reader-hl-empty" hidden></p>
+    <button type="button" id="reader-search-all" class="reader-search-all" hidden>All results</button>
+    <ol id="reader-search-list" class="reader-search-list"></ol>
+  </aside>
+  <!-- This item's bookmarks (reader-bookmarks.js): jump to one, or remove it. -->
+  <aside id="reader-bm-panel" class="reader-hl-panel reader-bm-panel" aria-label="Bookmarks" hidden>
+    <div class="reader-hl-head"><h2>Bookmarks</h2><button type="button" id="reader-bm-add" class="reader-hl-send" title="Bookmark this place (B)">Bookmark here</button><button type="button" id="reader-bm-close" class="reader-icon" title="Close" aria-label="Close bookmarks"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <p id="reader-bm-empty" class="reader-hl-empty">No bookmarks yet. Press B to bookmark the place you're reading.</p>
+    <ol id="reader-bm-list" class="reader-bm-list"></ol>
+  </aside>
+  <div id="reader-pdf" class="reader-pdf" tabindex="-1" aria-label="PDF pages" hidden></div>
+  <!-- About the page view, and text recognition (OCR): how far it is, Recognise text, Cancel. -->
+  <div id="reader-pdf-note" class="reader-pdf-note" role="status" hidden><span id="reader-pdf-note-text"></span><span class="reader-ocr-actions"><button type="button" id="reader-ocr-go" hidden>Recognise text</button><button type="button" id="reader-ocr-cancel" hidden>Cancel</button><button type="button" id="reader-ocr-later" hidden>Not now</button></span></div>
+  <div id="reader-pdf-card" class="reader-pdf-card" role="dialog" aria-labelledby="reader-pdf-card-title" hidden>
+    <p id="reader-pdf-card-title" class="reader-pdf-card-title"></p>
+    <p id="reader-pdf-card-text" class="reader-pdf-card-text"></p>
+    <div class="reader-pdf-card-actions"><button type="button" id="reader-pdf-dismiss">Not now</button><button type="button" id="reader-pdf-choose" class="primary">Choose the PDF…</button></div>
+    <input type="file" id="reader-pdf-file" accept="application/pdf,.pdf" hidden />
+  </div>
+  <main id="reader-main">
+    <div id="reader-pages"><article id="reader-text"></article></div>
+    <p id="reader-message" class="reader-message" hidden></p>
+  </main>
+  <p id="reader-pageinfo" class="reader-pageinfo" aria-live="polite"></p>
+  <button type="button" id="reader-turn-prev" class="reader-turn prev" title="Previous page" aria-label="Previous page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+  <button type="button" id="reader-turn-next" class="reader-turn next" title="Next page" aria-label="Next page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+  <div id="reader-note" class="reader-note reader-floating" role="dialog" aria-label="Note" hidden>
+    <p id="reader-note-text"></p>
+    <div class="reader-note-actions"><button type="button" id="reader-note-go">Go to note</button><button type="button" id="reader-note-close">Close</button></div>
+  </div>
+  <!-- A picture, large (reader-picture.js). -->
+  <dialog id="reader-picture" class="reader-picture reader-floating" aria-label="Picture">
+    <div class="reader-picture-bar">
+      <button type="button" id="reader-picture-zoom" class="reader-picture-zoom">Zoom in</button>
+      <button type="button" id="reader-picture-close" class="reader-icon" title="Close (Esc)" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div id="reader-picture-stage" class="reader-picture-stage" tabindex="0" role="group" aria-label="Picture: Enter zooms, arrow keys move"><img id="reader-picture-img" alt="" draggable="false"></div>
+    <p id="reader-picture-caption" class="reader-picture-caption" hidden></p>
+  </dialog>
+  <button type="button" id="reader-return" class="reader-return" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>Back</span></button>
+  <button type="button" id="reader-play-here" class="reader-play-here" hidden><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg><span>Play from here</span></button>
+  <!-- Selected text, or a highlight you tapped: colours, a note, copy, listen from there. -->
+  <div id="reader-hl-pop" class="reader-hl-pop reader-floating" role="dialog" aria-label="Highlight" hidden>
+    <div class="reader-hl-tools">
+      <button type="button" class="reader-hl-swatch" data-color="yellow" title="Yellow" aria-label="Highlight yellow"></button>
+      <button type="button" class="reader-hl-swatch" data-color="green" title="Green" aria-label="Highlight green"></button>
+      <button type="button" class="reader-hl-swatch" data-color="blue" title="Blue" aria-label="Highlight blue"></button>
+      <button type="button" class="reader-hl-swatch" data-color="pink" title="Pink" aria-label="Highlight pink"></button>
+      <span class="reader-hl-sep" aria-hidden="true"></span>
+      <button type="button" id="reader-hl-note-btn" class="reader-hl-act">Add note</button>
+      <button type="button" id="reader-hl-copy" class="reader-hl-act">Copy</button>
+      <button type="button" id="reader-hl-listen" class="reader-hl-act">Listen from here</button>
+      <button type="button" id="reader-hl-delete" class="reader-hl-act danger" hidden>Delete</button>
+    </div>
+    <div id="reader-hl-def" class="reader-hl-def" aria-live="polite" hidden></div>
+    <div class="reader-hl-extra"><button type="button" id="reader-hl-copywork" class="reader-hl-act" title="Copy this passage out by hand in Notes, with listening, craft notes and the Franklin method">Copywork this passage</button></div>
+    <p id="reader-hl-shown" class="reader-hl-shown" hidden></p>
+    <div id="reader-hl-editor" class="reader-hl-editor" hidden>
+      <textarea id="reader-hl-text" rows="3" maxlength="4000" placeholder="Add a note…" aria-label="Note"></textarea>
+      <div class="reader-hl-editor-actions"><button type="button" id="reader-hl-cancel">Cancel</button><button type="button" id="reader-hl-save" class="primary">Save note</button></div>
+    </div>
+  </div>
+  <div id="reader-resume" class="reader-resume" hidden><span>You left off here</span><button type="button">Resume</button></div>
+  <button type="button" id="reader-back" class="reader-back" hidden>Back to reading</button>
+  <div id="reader-help" class="reader-pop reader-help reader-floating" role="dialog" aria-label="Keyboard shortcuts" hidden>
+    <h2>Keyboard shortcuts</h2>
+    <dl>
+      <dt><kbd>Space</kbd></dt><dd>Play or pause</dd>
+      <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Turn the page</dd>
+      <dt><kbd>⇧←</kbd> <kbd>⇧→</kbd></dt><dd>Back or forward 15 seconds</dd>
+      <dt><kbd>⌥←</kbd> <kbd>⌥→</kbd></dt><dd>Previous or next chapter</dd>
+      <dt><kbd>B</kbd></dt><dd>Bookmark this place</dd>
+      <dt><kbd>P</kbd></dt><dd>Start or pause the pacer</dd>
+      <dt><kbd>W</kbd></dt><dd>Words you looked up</dd>
+      <dt><kbd>⇧B</kbd></dt><dd>Bookmarks</dd>
+      <dt><kbd>C</kbd></dt><dd>Contents</dd>
+      <dt><kbd>H</kbd></dt><dd>Highlights and notes</dd>
+      <dt><kbd>⌘F</kbd> <kbd>/</kbd></dt><dd>Search in this book</dd>
+      <dt><kbd>+</kbd> <kbd>−</kbd> <kbd>0</kbd></dt><dd>PDF pages: zoom, fit</dd>
+      <dt><kbd>Esc</kbd></dt><dd>Close</dd>
+    </dl>
+  </div>
+  <div id="reader-sleep-menu" class="reader-pop reader-sleep-menu reader-floating" role="menu" aria-label="Sleep timer" hidden>
+    <p class="reader-pop-title">Sleep timer</p>
+    <button type="button" role="menuitemradio" data-sleep="0">Off</button>
+    <button type="button" role="menuitemradio" data-sleep="10">10 minutes</button>
+    <button type="button" role="menuitemradio" data-sleep="15">15 minutes</button>
+    <button type="button" role="menuitemradio" data-sleep="30">30 minutes</button>
+    <button type="button" role="menuitemradio" data-sleep="45">45 minutes</button>
+    <button type="button" role="menuitemradio" data-sleep="60">60 minutes</button>
+    <button type="button" role="menuitemradio" data-sleep="chapter">End of this chapter</button>
+  </div>
+  <p id="reader-toast" class="reader-toast" role="status" hidden></p>
+  <footer id="reader-bar" class="reader-bar" role="region" aria-label="Listening" hidden>
+    <span id="reader-time" class="reader-time"></span>
+    <div class="reader-transport">
+      <button type="button" id="reader-skip-back" title="Back 15 seconds" aria-label="Back 15 seconds"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 8.5-8.5 9.2 9.2 0 0 0-6.36 2.59L3.5 8.2"/><path d="M3.5 3.5v4.7h4.7"/><text x="12" y="15.4" font-size="8" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none" font-family="-apple-system, BlinkMacSystemFont, sans-serif">15</text></svg></button>
+      <button type="button" id="reader-prev" title="Previous section" aria-label="Previous section"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14M18 6l-9 6 9 6z"/></svg></button>
+      <button type="button" id="reader-play" class="reader-play" aria-label="Play"></button>
+      <button type="button" id="reader-next" title="Next section" aria-label="Next section"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 5v14M6 6l9 6-9 6z"/></svg></button>
+      <button type="button" id="reader-skip-fwd" title="Forward 15 seconds" aria-label="Forward 15 seconds"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-8.5-8.5 9.2 9.2 0 0 1 6.36 2.59l2.14 2.11"/><path d="M20.5 3.5v4.7h-4.7"/><text x="12" y="15.4" font-size="8" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none" font-family="-apple-system, BlinkMacSystemFont, sans-serif">15</text></svg></button>
+    </div>
+    <div class="reader-bar-end">
+      <span id="reader-left" class="reader-time reader-left"></span>
+      <button type="button" id="reader-rate" class="reader-rate" title="Speed" aria-label="Speed">1×</button>
+      <button type="button" id="reader-sleep" class="reader-sleep" title="Sleep timer" aria-label="Sleep timer" aria-haspopup="menu" aria-expanded="false" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 14.6A8 8 0 1 1 9.4 4.5a6.4 6.4 0 0 0 10.1 10.1Z"/></svg><span id="reader-sleep-left"></span></button>
+    </div>
+  </footer>
+  <script src="listen-model.js"></script>
+  <script src="book-store.js"></script>
+  <script src="book-model.js"></script>
+  <script src="pdf-view-model.js"></script>
+  <script src="ocr-model.js"></script>
+  <script src="pdf-extract.js"></script>
+  <script src="reader-pdf.js"></script>
+  <script src="highlight-model.js"></script>
+  <script src="dictionary-model.js"></script>
+  <script src="highlight-store.js"></script>
+  <script src="clipdb.js"></script>
+  <script src="bookmarks-model.js"></script>
+  <script src="reading-place-model.js"></script>
+  <script src="reader-picture-model.js"></script>
+  <script src="reader-picture.js"></script>
+  <script src="reader.js"></script>
+  <script src="copywork-model.js"></script>
+  <script src="craft-model.js"></script>
+  <script src="copywork.js"></script>
+  <script src="reader-copywork.js"></script>
+  <script src="reader-bookmarks.js"></script>
+  <!-- Research mode: questions, tags, canvases, Inspect (reader-research.js, reader-inspect.js). -->
+  <script src="search-index.js"></script>
+  <script src="keywords-model.js"></script>
+  <script src="canvas-model.js"></script>
+  <script src="projects-model.js"></script>
+  <script src="projects-store.js"></script>
+  <script src="question-templates.js"></script>
+  <script src="inspect-model.js"></script>
+  <script src="question-box.js"></script>
+  <script src="reader-research.js"></script>
+  <script src="reader-inspect.js"></script>
+  <script src="reading-stats-model.js"></script>
+  <script src="reader-reading.js"></script>
+  <script src="book-search-model.js"></script>
+  <script src="reader-search.js"></script>
+  <script src="peripheral-model.js"></script>
+  <script src="reader-peripheral.js"></script>
+  <!-- Time left at your pace, the chapter line and the pacer; the word list (round 3, train). -->
+  <script src="reader-pace-model.js"></script>
+  <script src="reader-pace.js"></script>
+  <script src="reader-words-model.js"></script>
+  <script src="reader-words.js"></script>
+  <script src="reading-plan-model.js"></script>
+  <script src="reading-plan-ui.js"></script>
+  <script src="reader-plan.js"></script>
+  <script src="reader-archive.js"></script>
+  <!-- The top bar and the player fade while you read (round 6). -->
+  <script src="reader-chrome.js"></script>
+</body>
+</html>

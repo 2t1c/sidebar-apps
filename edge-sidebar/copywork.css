@@ -1,0 +1,157 @@
+/* Copywork in the Reader (reader-copywork.js): the passage being copied, its blind cover, the
+   Copywork card, the X-ray (marks and names over the page, its sheet), a tapped mark, the long-passage
+   choice, and the buttons beside Play from here and over a contents entry. Tokens from reader.css.
+   The X-ray's layer colours are lines and small type only (never fills), so they read apart from
+   highlights (fills) and from the passage's teal double underline. */
+:root { --cw: #2bb3a3; --xr-structure: #94a9ff; --xr-sound: #ff9d84; --xr-figures: #d9a0f5; --xr-word: #86d6a6; }
+:root[data-theme="parchment"] { --cw: #137a6f; --xr-structure: #3550c0; --xr-sound: #b4432a; --xr-figures: #8738ad; --xr-word: #1f7a48; }
+
+/* The passage: a teal double underline, distinct from your highlights (backgrounds) and Listen's marks. */
+::highlight(reader-cw-passage) { text-decoration: underline double; text-decoration-color: color-mix(in srgb, var(--cw) 70%, transparent); text-decoration-thickness: 1px; text-underline-offset: 6px; }
+/* Blind mode: the words are covered, so you write from what you hear. */
+::highlight(reader-cw-blind) { color: transparent; background-color: var(--surface-3); text-decoration: none; }
+::highlight(reader-cw-flash) { background-color: color-mix(in srgb, var(--cw) 35%, transparent); }
+::highlight(reader-xr-sentence) { background-color: color-mix(in srgb, var(--accent) 12%, transparent); }
+.textLayer ::highlight(reader-cw-blind) { background-color: rgba(60, 60, 60, .9); }
+
+/* The card, bottom left */
+.reader-cw-bar {
+  position: fixed;
+  bottom: 20px;
+  left: 16px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: min(330px, calc(100vw - 32px));
+  padding: 8px;
+  border: 1px solid color-mix(in srgb, var(--cw) 40%, var(--border));
+  border-radius: var(--r);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-lg);
+  font-size: var(--fs-md);
+}
+.reader-cw-bar.collapsed .reader-cw-row, .reader-cw-bar.collapsed .reader-cw-reveal, .reader-cw-bar.collapsed .reader-cw-orphan { display: none; }
+.reader-cw-head { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.reader-cw-title { flex: 1; min-width: 0; overflow: hidden; padding: 2px 4px; border: 0; background: transparent; color: var(--cw); font-weight: 600; text-align: left; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.reader-cw-status { flex: none; max-width: 52%; overflow: hidden; color: var(--text-faint); font-size: var(--fs-sm); text-overflow: ellipsis; white-space: nowrap; }
+.reader-cw-icon { display: grid; flex: none; place-items: center; width: 24px; height: 24px; border: 0; border-radius: var(--r-sm); background: transparent; color: var(--text-faint); font-size: 15px; line-height: 1; cursor: pointer; }
+.reader-cw-icon:hover { background: var(--surface-2); color: var(--text); }
+.reader-cw-row { display: flex; flex-wrap: wrap; gap: 4px; }
+.reader-cw-btn, .reader-cw-toggle, .reader-cw-rate, .reader-cw-reveal, .reader-cw-save {
+  height: 28px; padding: 0 9px; border: 1px solid var(--border-strong); border-radius: var(--r-pill);
+  background: transparent; color: var(--text-dim); font: inherit; font-size: var(--fs-sm); white-space: nowrap; cursor: pointer;
+}
+.reader-cw-btn:hover, .reader-cw-toggle:hover, .reader-cw-save:hover { border-color: var(--cw); color: var(--text); }
+.reader-cw-btn:disabled, .reader-cw-toggle:disabled { opacity: .45; cursor: default; }
+.reader-cw-btn.primary { border-color: var(--cw); background: var(--cw); color: var(--surface); font-weight: 600; }
+.reader-cw-toggle[aria-pressed="true"] { border-color: var(--cw); background: color-mix(in srgb, var(--cw) 18%, transparent); color: var(--text); font-weight: 600; }
+.reader-cw-rate { padding: 0 6px; background: var(--surface); }
+.reader-cw-reveal { align-self: flex-start; border-color: var(--cw); color: var(--cw); font-weight: 600; }
+.reader-cw-orphan { color: var(--text-faint); font-size: var(--fs-sm); line-height: 1.4; }
+
+/* ── The X-ray ── */
+/* Over the page: a line under each mark (nested marks sit lower) and its name above, small. */
+.reader-xr-layer { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+.reader-xr-layer[hidden] { display: none; }
+.reader-xr-line { position: absolute; height: 2px; border-radius: 1px; background: var(--xr-c, var(--text-faint)); opacity: .8; pointer-events: none; transition: opacity var(--dur-fast) var(--ease); }
+.reader-xr-line.hot { height: 3px; opacity: 1; }
+.reader-xr-name {
+  position: absolute; padding: 0 2px; border: 0; border-radius: 3px;
+  background: color-mix(in srgb, var(--bg) 82%, transparent); color: var(--xr-c, var(--text-faint));
+  font-family: var(--font-ui); font-size: var(--fs-xs); font-weight: 600; line-height: 1.15; letter-spacing: .01em; white-space: nowrap;
+  pointer-events: auto; cursor: pointer;
+}
+.reader-xr-name:hover, .reader-xr-name.hot { background: var(--surface-2); }
+.reader-xr-name:focus-visible { outline: 2px solid var(--xr-c, var(--accent)); outline-offset: 1px; }
+.l-structure { --xr-c: var(--xr-structure); } .l-sound { --xr-c: var(--xr-sound); } .l-figures { --xr-c: var(--xr-figures); } .l-word { --xr-c: var(--xr-word); }
+
+/* The sheet: beside the page (a bottom sheet in a narrow window) */
+.reader-xr-sheet {
+  position: fixed; top: var(--top); right: 0; bottom: 0; z-index: 4;
+  display: flex; flex-direction: column; gap: 10px;
+  width: min(340px, 90vw); overflow-y: auto; padding: 14px 12px 96px;
+  border-left: 1px solid var(--border); background: var(--bg); box-shadow: var(--shadow-lg); color: var(--text);
+  scrollbar-width: thin; scrollbar-color: var(--surface-3) transparent;
+}
+.reader-xr-sheet[hidden] { display: none; }
+.reader-xr-head { display: flex; align-items: center; gap: 4px; }
+.reader-xr-head h2 { flex: 1; color: var(--text); font-size: var(--fs-lg); font-weight: 600; }
+.reader-xr-source, .reader-xr-note, .reader-xr-noarc { color: var(--text-faint); font-size: var(--fs-sm); line-height: 1.45; }
+.reader-xr-note { margin-top: -6px; }
+.reader-xr-ask { align-self: flex-start; }
+.reader-xr-ask[hidden], .reader-xr-note[hidden], .reader-xr-covered[hidden] { display: none; }
+.reader-xr-covered { padding: 12px; border-radius: var(--r); background: var(--surface); color: var(--text-dim); font-size: var(--fs-md); line-height: 1.5; }
+/* Layers: one on at a time, or all */
+.reader-xr-layers { display: flex; flex-wrap: wrap; gap: 2px; }
+.reader-xr-layers[hidden] { display: none; }
+.reader-xr-layerbtn { display: inline-flex; align-items: baseline; gap: 5px; height: 28px; padding: 0 9px; border: 0; border-radius: var(--r-sm); background: transparent; color: var(--text-dim); font: inherit; font-size: var(--fs-md); cursor: pointer; }
+.reader-xr-layerbtn:hover { background: var(--surface-2); color: var(--text); }
+.reader-xr-layerbtn[aria-checked="true"] { background: var(--surface-2); color: var(--text); font-weight: 600; box-shadow: inset 0 -2px 0 var(--xr-c, var(--text-dim)); }
+.reader-xr-count { color: var(--text-faint); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+/* The rhythm strip: a bar per sentence; the arc beneath it */
+.reader-xr-strip[hidden] { display: none; }
+.reader-xr-bars { display: grid; align-items: end; gap: 3px; height: 44px; }
+.reader-xr-bar { height: calc(var(--h) * 100%); min-height: 4px; padding: 0; border: 0; border-radius: 2px 2px 0 0; background: var(--surface-3); cursor: pointer; transition: background var(--dur-fast) var(--ease); }
+.reader-xr-bar:hover, .reader-xr-bar:focus-visible, .reader-xr-bar.lit { background: var(--accent); outline: none; }
+.reader-xr-arc { display: grid; gap: 3px; margin-top: 4px; }
+.reader-xr-part { overflow: hidden; padding: 2px 4px; border-radius: 0 0 var(--r-sm) var(--r-sm); background: var(--surface-2); color: var(--text-dim); font-size: var(--fs-xs); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.reader-xr-noarc { margin-top: 4px; }
+/* Sentences: the sentence with its marks, its frame beneath */
+.reader-xr-sents { display: flex; flex-direction: column; gap: 4px; list-style: none; }
+.reader-xr-sents[hidden] { display: none; }
+.reader-xr-sent { padding: 6px 10px 8px; border-radius: var(--r-sm); background: var(--surface); transition: background var(--dur-fast) var(--ease); }
+.reader-xr-sent.lit { background: var(--surface-2); }
+/* A frame over two or three sentences: their rows are tied by one rule down the side, the frame under the last. */
+.reader-xr-sent.in-run { box-shadow: inset 2px 0 0 var(--accent); }
+.reader-xr-sent.in-run:not(.run-last) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.reader-xr-sent.in-run:not(.run-first) { margin-top: -4px; border-top-left-radius: 0; border-top-right-radius: 0; }
+.reader-xr-role { margin-bottom: 2px; color: var(--text-faint); font-size: var(--fs-xs); }
+.reader-xr-role b { color: var(--accent); font-weight: 600; letter-spacing: .03em; text-transform: uppercase; }
+.reader-xr-textwrap { position: relative; padding-top: 12px; }
+.reader-xr-text { color: var(--text); font-family: var(--font-read); font-size: calc(var(--fs-lg) * 1.15); line-height: 2.25; cursor: pointer; }
+.reader-xr-marks { position: absolute; inset: 0; pointer-events: none; }
+.reader-xr-frame { margin-top: 2px; padding-top: 6px; border-top: 1px solid var(--border); }
+.reader-xr-framehead { display: flex; align-items: center; gap: 6px; }
+.reader-xr-framemeta { flex: 1; color: var(--text-faint); font-size: var(--fs-xs); }
+.reader-xr-frametext { color: var(--text-dim); font-size: var(--fs-md); line-height: 1.7; }
+.reader-xr-slot { padding: 1px 5px; border-radius: var(--r-sm); background: var(--accent-soft); color: var(--text); font-style: italic; }
+.reader-xr-save { height: 24px; padding: 0 8px; border: 0; border-radius: var(--r-sm); background: transparent; color: var(--accent); font: inherit; font-size: var(--fs-sm); font-weight: 600; cursor: pointer; }
+.reader-xr-save:hover { background: var(--surface-2); }
+/* With the sheet hidden (outside a Copywork session): the way back */
+.reader-xr-reopen { position: fixed; right: 16px; bottom: 96px; z-index: 4; display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: var(--r-pill); background: var(--surface); box-shadow: var(--shadow-lg); }
+.reader-xr-reopen[hidden] { display: none; }
+@media (max-width: 700px) {
+  .reader-xr-sheet { top: auto; left: 0; z-index: 5; width: 100%; max-height: 46vh; padding-bottom: 24px; border-top: 1px solid var(--border); border-left: 0; border-radius: var(--r) var(--r) 0 0; }
+}
+
+/* A tapped mark */
+.reader-cw-pop, .reader-cw-trim {
+  position: fixed; z-index: 7; display: flex; flex-direction: column; gap: 6px;
+  max-width: min(340px, calc(100vw - 16px)); padding: 10px 12px;
+  border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); color: var(--text); box-shadow: var(--shadow-lg); font-size: var(--fs-md);
+}
+.reader-cw-pop .reader-cw-btn { align-self: flex-start; }
+.reader-cw-pop .reader-cw-type { color: var(--xr-c, var(--text-faint)); font-size: var(--fs-sm); font-weight: 600; }
+.reader-xr-poplayer { color: var(--text-faint); font-weight: 400; }
+.reader-xr-popquote { color: var(--text); font-family: var(--font-read); font-size: var(--fs-lg); line-height: 1.45; }
+.reader-cw-pop .reader-cw-note { color: var(--text-dim); font-size: var(--fs-md); line-height: 1.45; }
+.reader-xr-hint { color: var(--text-faint); font-size: var(--fs-sm); line-height: 1.45; }
+/* The long-passage choice, centred */
+.reader-cw-trim { top: 50%; left: 50%; max-width: min(420px, calc(100vw - 32px)); transform: translate(-50%, -50%); }
+.reader-cw-trim-title { font-size: var(--fs-lg); font-weight: 600; }
+.reader-cw-trim-text { color: var(--text-dim); line-height: 1.45; }
+.reader-cw-trim-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-top: 4px; }
+
+/* Copywork beside Play from here, and over a contents entry */
+.reader-cw-here { position: fixed; z-index: 3; height: 30px; padding: 0 12px; border: 1px solid color-mix(in srgb, var(--cw) 55%, var(--border)); border-radius: var(--r-pill); background: var(--surface); color: var(--cw); box-shadow: var(--shadow-sm); font: inherit; font-size: var(--fs-md); font-weight: 600; cursor: pointer; }
+.reader-cw-here:hover { background: var(--surface-2); }
+.reader-xr-here { color: var(--text); }
+.reader-cw-toc { position: absolute; z-index: 1; display: grid; place-items: center; width: 26px; height: 26px; border: 1px solid var(--border-strong); border-radius: var(--r-sm); background: var(--surface); color: var(--cw); font-size: 13px; cursor: pointer; }
+.reader-cw-toc:hover { border-color: var(--cw); }
+/* The popover's second line: Copywork this passage */
+.reader-hl-extra { display: flex; margin-top: 2px; padding-top: 4px; border-top: 1px solid var(--border); }
+#reader-hl-copywork { color: var(--cw); font-weight: 600; }
+#reader-hl-xray { color: var(--text); font-weight: 600; }
+@media (max-width: 700px) { .reader-cw-bar { bottom: 76px; } }

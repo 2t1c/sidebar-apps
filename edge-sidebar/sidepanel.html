@@ -1,0 +1,631 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Sidebar Apps</title>
+    <script src="theme-boot.js"></script>
+    <link rel="stylesheet" href="vendor/fonts/spectral.css" />
+    <link rel="stylesheet" href="sidepanel.css" />
+    <link rel="stylesheet" href="copywork-panel.css" />
+    <link rel="stylesheet" href="holiday.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header id="topbar">
+        <div id="title-block">
+          <div id="app-title">Sidebar Apps</div>
+          <div id="app-domain"></div>
+        </div>
+        <button type="button" id="topbar-focus" class="topbar-focus" data-icon="timer" data-icon-size="15" data-icon-label="Focus" title="Open Today" aria-label="Open Today to start focusing"></button>
+        <div id="topbar-actions">
+          <button type="button" id="zoom-out" title="Zoom out">−</button>
+          <button type="button" id="zoom-label" title="Reset zoom">100%</button>
+          <button type="button" id="zoom-in" title="Zoom in">+</button>
+          <button type="button" id="split-btn" title="Split view (second app below)" aria-label="Split view" data-icon="split"></button>
+          <button type="button" id="more-btn" title="More" aria-label="More" data-icon="more"></button>
+          <button type="button" id="close-panel-btn" title="Collapse to ribbon" aria-label="Collapse to ribbon" data-icon="collapse"></button>
+        </div>
+
+        <div id="more-menu" hidden>
+          <button type="button" id="account-btn" hidden>
+            <span class="mi" data-icon="user"></span>Google account<span class="badge" id="account-badge">u0</span>
+          </button>
+          <button type="button" id="popout-btn"><span class="mi" data-icon="external"></span>Open in new tab</button>
+          <button type="button" id="reload-btn"><span class="mi" data-icon="reload"></span>Reload</button>
+          <button type="button" id="home-btn"><span class="mi" data-icon="home"></span>Back to app home</button>
+        </div>
+
+        <div id="progress" hidden></div>
+      </header>
+
+      <button type="button" id="focus-pulse" aria-label="Open Focus">
+        <span class="focus-pulse-main"><span class="focus-pulse-dot" aria-hidden="true"></span><span id="focus-pulse-status">Start focus</span><strong id="focus-pulse-clock">00:00</strong></span>
+        <span class="focus-pulse-stat" id="focus-pulse-stat-today"><small>Today</small><strong id="focus-pulse-today">0m</strong></span>
+        <span class="focus-pulse-stat" id="focus-pulse-stat-rounds"><small>Rounds</small><strong id="focus-pulse-rounds">0</strong></span>
+      </button>
+
+      <div id="listen-bar" hidden role="region" aria-label="Now playing">
+        <button type="button" id="listen-bar-toggle" class="listen-bar-play" aria-label="Play"></button>
+        <button type="button" id="listen-bar-open" class="listen-bar-text" title="Open Listen"><span id="listen-bar-title"></span><span id="listen-bar-time"></span></button>
+        <button type="button" id="listen-bar-back" title="Back 15 seconds" aria-label="Back 15 seconds"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 8.5-8.5 9.2 9.2 0 0 0-6.36 2.59L3.5 8.2"/><path d="M3.5 3.5v4.7h4.7"/><text x="12" y="15.4" font-size="8" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none" font-family="-apple-system, BlinkMacSystemFont, sans-serif">15</text></svg></button>
+        <button type="button" id="listen-bar-fwd" title="Forward 15 seconds" aria-label="Forward 15 seconds"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-8.5-8.5 9.2 9.2 0 0 1 6.36 2.59l2.14 2.11"/><path d="M20.5 3.5v4.7h-4.7"/><text x="12" y="15.4" font-size="8" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none" font-family="-apple-system, BlinkMacSystemFont, sans-serif">15</text></svg></button>
+        <button type="button" id="listen-bar-return" data-icon="locate" data-icon-size="17" title="Back to reading" aria-label="Back to reading" hidden></button>
+        <button type="button" id="listen-bar-mark" data-icon="bookmark" data-icon-size="17" title="Bookmark this sentence" aria-label="Bookmark this sentence" hidden></button>
+        <span class="listen-bar-progress" aria-hidden="true"><span id="listen-bar-fill"></span></span>
+      </div>
+
+      <div id="content">
+        <div id="frames"></div>
+        <div id="focus-frame-block-top" class="focus-frame-block" hidden role="region" aria-label="Blocked sidebar app"><strong>Blocked during Focus</strong><p><span class="focus-frame-block-site"></span> is on your distraction list.</p><button type="button">Open Focus</button></div>
+        <div id="focus-frame-block-bottom" class="focus-frame-block" hidden role="region" aria-label="Blocked split view app"><strong>Blocked during Focus</strong><p><span class="focus-frame-block-site"></span> is on your distraction list.</p><button type="button">Open Focus</button></div>
+        <div id="peek-bar" hidden>
+          <span class="peek-tag">Peek</span>
+          <span id="peek-domain"></span>
+          <button type="button" id="peek-keep" title="Add to sidebar permanently" data-icon="plus" data-icon-label="Keep"></button>
+          <button type="button" id="peek-close" title="Dismiss peek (Esc)" aria-label="Dismiss peek" data-icon="close"></button>
+        </div>
+        <div id="empty-state" hidden>
+          <div class="glyph">◫</div>
+          <h3>No app open</h3>
+          <p>Pick an app from the rail on the right, or right-click any page to add it.</p>
+        </div>
+        <div id="load-helper" hidden>
+          <span>Not loading?</span>
+          <button type="button" id="helper-tab">Open in tab</button>
+          <button type="button" id="helper-reload">Reload</button>
+          <button type="button" id="helper-close" title="Dismiss" aria-label="Dismiss" data-icon="close"></button>
+        </div>
+        <div id="manage-view" hidden>
+          <header class="manage-header">
+            <button type="button" id="manage-back" title="Back (Esc)" aria-label="Back to app">←</button>
+            <div class="manage-heading"><h2>Manage apps</h2></div>
+            <button type="button" id="manage-done">Done</button>
+          </header>
+          <div class="manage-body">
+            <div class="manage-list-heading"><span id="manage-count">Apps</span><span>Drag to reorder</span></div>
+            <ol id="apps-list" aria-label="Sidebar apps"></ol>
+            <div class="manage-add-actions"><button type="button" id="add-row-btn" data-icon="plus" data-icon-label="Add app"></button><button type="button" id="add-current-btn" data-icon="plus" data-icon-label="Add current tab"></button></div>
+            <div id="manage-undo" hidden role="status"><span id="manage-undo-text"></span><button type="button" id="manage-undo-btn">Undo</button></div>
+            <section id="manage-details" hidden aria-label="App details">
+              <div class="manage-details-heading"><h3 id="manage-detail-title">App details</h3><button type="button" id="manage-detail-close" title="Close details" aria-label="Close details" data-icon="close"></button></div>
+              <label class="manage-field" for="manage-name">Name<input id="manage-name" type="text" placeholder="App name" autocomplete="off" /></label>
+              <label class="manage-field" for="manage-url">Website URL<input id="manage-url" type="url" placeholder="https://example.com" autocomplete="url" spellcheck="false" /></label>
+              <p id="manage-error" role="alert" hidden></p>
+              <p id="manage-notes-info" hidden>Built in. Moving it doesn't affect what it stores.</p>
+              <label class="manage-rail-setting" for="manage-in-rail"><input id="manage-in-rail" type="checkbox" checked /><span><strong>Keep in rail</strong><small>Shown in the rail when there's room; otherwise in All apps.</small></span></label>
+              <div class="manage-open-setting"><span>Open as</span><div id="manage-mode" class="seg" role="group" aria-label="How this app opens"><button type="button" data-mode="embed">Embed</button><button type="button" data-mode="tab">Tab</button><button type="button" data-mode="keep">Keep running</button></div></div>
+              <p class="manage-mode-help">Embed: inside the sidebar (closing it stops the app). Tab: a new tab each time. Keep running: one pinned tab, so music and calls carry on when the sidebar closes.</p>
+              <div class="manage-detail-actions"><div><button type="button" id="manage-move-up" title="Move up">↑ Move up</button><button type="button" id="manage-move-down" title="Move down">↓ Move down</button></div><button type="button" id="manage-delete">Remove app</button></div>
+            </section>
+            <div class="manage-appearance"><span>Appearance</span><div id="theme-pref" class="seg" role="group" aria-label="Appearance"><button type="button" data-pref="system">Auto</button><button type="button" data-pref="parchment">Light</button><button type="button" data-pref="autumn">Dark</button></div></div>
+            <label class="manage-appearance manage-holiday"><span>Holiday lights and snow<small>1 December to 6 January</small></span><input type="checkbox" id="holiday-toggle" checked /></label>
+            <div class="manage-footer"><button type="button" id="reset-btn">Reset to defaults</button><p>Changes save when you leave. Right-click any page or link to add it.</p><p id="manage-version"></p></div>
+          </div>
+        </div>
+        <div id="focus-view" hidden tabindex="-1">
+          <div class="focus-scroll">
+            <section class="focus-timer-card" aria-label="Focus timer">
+              <div class="focus-timer-top"><span id="focus-phase">Focus</span><span id="focus-round-label">Round 1</span></div>
+              <label class="focus-task-target" for="focus-task-target"><span class="focus-task-target-label">Working on</span><select id="focus-task-target" aria-label="Task for this focus round"><option value="">Just focus</option></select></label>
+              <div id="focus-clock" class="focus-clock" role="timer" aria-live="off">00:00</div>
+              <p id="focus-timer-hint">Start when you are ready.</p>
+              <div id="focus-break-adjust" class="focus-break-adjust" hidden><span>Break · 1/5 of focus</span><div><button type="button" id="focus-break-minus" aria-label="Shorten break by one minute">−</button><output id="focus-break-length" aria-live="polite">1 min</output><button type="button" id="focus-break-plus" aria-label="Lengthen break by one minute">+</button></div></div>
+              <div id="focus-checkin" class="focus-checkin" hidden role="status"><span id="focus-checkin-text">How is your flow?</span><div><button type="button" id="focus-checkin-continue">Keep going</button><button type="button" id="focus-checkin-finish">Finish round</button></div></div>
+              <div class="focus-controls"><button type="button" id="focus-primary">Start focus</button><button type="button" id="focus-finish" hidden>Finish round</button><button type="button" id="focus-next" hidden>Skip break</button></div>
+            </section>
+            <details class="focus-checklist focus-disclosure" id="focus-ritual-details" aria-label="Start the day checklist"><summary class="focus-section-head"><h3>Start the day</h3><span id="focus-check-progress">0 / 0</span></summary><div class="focus-disclosure-body"><p class="focus-check-hint">Resets every day.</p><div id="focus-check-items"></div><form id="focus-check-form"><input id="focus-check-input" type="text" maxlength="180" placeholder="Add a daily step…" aria-label="New daily checklist item" autocomplete="off" /><button type="submit" aria-label="Add daily step">＋</button></form></div></details>
+            <section class="focus-tasks" aria-label="Focus task list">
+              <div class="focus-section-head"><h3>Tasks</h3><span id="focus-task-progress">0 done today</span></div>
+              <button type="button" id="focus-task-add" class="task-add-button" data-icon="plus" data-icon-label="Add task"></button>
+              <div id="focus-task-editor-slot" class="task-editor-slot"></div>
+              <ul id="focus-task-list" class="task-list" aria-label="Open tasks"></ul>
+              <p id="focus-task-empty" class="task-empty">No tasks yet.</p>
+              <div class="task-subhead" id="focus-task-done-head"><span>Completed today</span><span id="focus-task-done-count">0</span></div>
+              <ul id="focus-task-done" class="task-list task-done-list" aria-label="Tasks completed today"></ul>
+            </section>
+            <details class="focus-history focus-disclosure" id="focus-history-details" aria-label="Your focus over the last 14 days"><summary class="focus-section-head"><h3>Last 14 days</h3><span id="focus-trend-total"></span></summary><div class="focus-disclosure-body">
+              <div class="focus-trend"><div id="focus-trend-bars" class="focus-trend-bars" role="img" aria-label="Daily focus minutes over the last 14 days"></div><div class="focus-trend-axis"><span>14 days ago</span><span>Today</span></div></div>
+              <div class="focus-sites"><div class="focus-sites-subhead"><h4>Where focus went</h4><span id="focus-sites-today">Today 0m</span><span id="focus-sites-total">0m</span></div><ol id="focus-sites-list" aria-label="Top active tab domains"></ol><p id="focus-sites-empty">No site time yet.</p></div>
+            </div></details>
+            <details class="focus-settings focus-disclosure" id="focus-settings-details" aria-label="Focus settings"><summary class="focus-section-head"><h3>Focus settings</h3><span id="focus-blocker-status" role="status"></span></summary><div class="focus-disclosure-body">
+              <label class="focus-checkin-setting" for="focus-checkin-select"><span>Gentle check-in<small>A quiet nudge during long rounds</small></span><select id="focus-checkin-select" aria-label="Focus check-in interval"><option value="0">Off</option><option value="25">25 min</option><option value="45">45 min</option><option value="60">60 min</option></select></label>
+              <label class="focus-sites-toggle"><span>Track the active tab<small>Counts its site while a round runs, on this device only</small></span><input type="checkbox" id="focus-sites-enabled" checked /></label>
+              <div class="focus-blocker">
+                <label class="focus-blocker-toggle"><span>Block distracting sites<small>Only while a round is running · subdomains included</small></span><input type="checkbox" id="focus-blocker-enabled" checked /></label>
+                <form id="focus-blocker-form" class="focus-blocker-form"><input id="focus-blocker-input" type="text" inputmode="url" maxlength="500" placeholder="youtube.com or paste a URL" aria-label="Site to block" autocomplete="off" spellcheck="false" /><button type="submit">Add</button></form>
+                <div class="focus-blocker-actions"><button type="button" id="focus-blocker-current" data-icon="plus" data-icon-size="14" data-icon-label="Current tab"></button></div>
+                <p id="focus-blocker-error" class="focus-blocker-error" role="alert" hidden></p>
+                <ul id="focus-blocker-list" aria-label="Sites blocked during Focus"></ul>
+                <p id="focus-blocker-empty">No sites yet.</p>
+              </div>
+            </div></details>
+          </div>
+        </div>
+        <div id="task-calendar-view" hidden tabindex="-1">
+          <div class="task-calendar-scroll">
+                        <div id="task-week-dock" class="task-week-dock"><div class="task-week-nav"><button type="button" id="task-week-prev" aria-label="Previous week">←</button><strong id="task-week-label"></strong><button type="button" id="task-week-next" aria-label="Next week">→</button><button type="button" id="task-week-today">Today</button></div>
+              <div id="task-week-grid" class="task-week-grid" role="group" aria-label="Days this week"></div></div>
+            <section class="task-calendar-section task-day-section" aria-label="Selected day schedule">
+              <div class="focus-section-head"><h3 id="task-day-heading">Today</h3><span id="task-day-count">0 tasks</span></div>
+              <div class="task-calendar-actions"><button type="button" id="calendar-task-add" class="task-add-button" data-icon="plus" data-icon-label="Plan a task"></button><button type="button" id="task-jump-now">Jump to now</button></div>
+              <div id="calendar-task-editor-slot" class="task-editor-slot"></div>
+              <div id="task-day-untimed" class="task-day-untimed"></div>
+              <p id="task-day-empty" class="task-empty">Nothing scheduled.</p>
+              <div id="task-ready-tray" class="task-ready-tray" hidden><span>Ready to plan</span><div id="task-ready-items"></div></div>
+              <div id="task-timeline-scroll" class="task-timeline-scroll today-cal" role="region" aria-label="Hourly day calendar" tabindex="0"><div id="task-timeline" class="task-timeline today-cal-grid"></div></div>
+            </section>
+            <details class="task-calendar-drawer" id="task-inbox-drawer"><summary><strong>Unscheduled</strong><span id="task-unscheduled-count">0</span></summary><div class="task-drawer-body"><ul id="task-unscheduled-list" class="task-list"></ul><p id="task-unscheduled-empty" class="task-empty">Tasks without a date will appear here.</p></div></details>
+            <details class="task-calendar-drawer" id="task-history-drawer"><summary><strong>Completion history</strong><span id="task-history-total">0 in 14 days</span></summary><div class="task-drawer-body"><div id="task-history-list" class="task-history-list"></div></div></details>
+          </div>
+        </div>
+        <section id="task-editor" hidden aria-label="Task details"><div class="task-editor-heading"><strong id="task-editor-heading">New task</strong><button type="button" id="task-editor-cancel" aria-label="Close task details">✕</button></div><form id="task-form" novalidate><label class="task-field task-field-title">Task<input id="task-title" type="text" maxlength="300" placeholder="What needs doing?" autocomplete="off" /></label><div class="task-field-grid"><label class="task-field">Estimate (min)<input id="task-estimate" type="number" min="1" max="1440" step="1" placeholder="Optional" /></label><label class="task-field">Effort<select id="task-effort"><option value="">Optional</option><option value="1">1 / 5</option><option value="1.5">1.5 / 5</option><option value="2">2 / 5</option><option value="2.5">2.5 / 5</option><option value="3">3 / 5</option><option value="3.5">3.5 / 5</option><option value="4">4 / 5</option><option value="4.5">4.5 / 5</option><option value="5">5 / 5</option></select></label></div><div class="task-field-grid schedule"><label class="task-field">Date<input id="task-date" type="date" /></label><label class="task-field">Start<input id="task-start" type="time" /></label><label class="task-field">Duration (min)<input id="task-duration" type="number" min="1" max="1440" step="1" placeholder="Optional" /></label></div><p id="task-form-error" class="task-form-error" role="alert" hidden></p><div class="task-form-actions"><button type="submit" id="task-save">Save task</button><button type="button" id="task-form-cancel">Cancel</button></div></form>
+          <section id="task-time-details" class="task-time-details" hidden aria-label="Task focus time">
+            <div class="task-time-details-head"><div><span class="task-time-label">Focus time</span><strong id="task-time-total">00:00:00</strong></div><p id="task-time-breakdown">Time from linked Focus rounds</p></div>
+            <div id="task-session-list" class="task-session-list"></div>
+            <p id="task-time-warning" class="task-time-warning" hidden>Earlier time came from the previous timer. Linking the same old round again could count it twice.</p>
+            <div id="task-link-controls" class="task-link-controls" hidden><label for="task-link-round">Add a past Focus round</label><div><select id="task-link-round" aria-label="Unassigned Focus round"></select><button type="button" id="task-link-button">Add time</button></div></div>
+          </section>
+        </section>
+        <div id="workspaces-view" hidden tabindex="-1">
+          <div class="ws-scroll">
+            <button type="button" id="ws-save" class="ws-primary">Save this window as a workspace</button>
+            <div id="ws-name" class="ws-name" hidden>
+              <input id="ws-name-input" type="text" maxlength="60" autocomplete="off" spellcheck="false" aria-label="Workspace name">
+              <button type="button" id="ws-name-save" class="ws-primary">Save</button>
+              <button type="button" id="ws-name-cancel">Cancel</button>
+            </div>
+            <ol id="ws-list" class="ws-list" aria-label="Workspaces"></ol>
+            <p id="ws-empty" class="ws-hint" hidden>No workspaces yet.</p>
+          </div>
+          <div id="ws-menu" class="ws-menu" role="menu" hidden></div>
+        </div>
+        <div id="listen-view" hidden tabindex="-1">
+          <div class="listen-scroll">
+            <!-- Leads: the item loaded, or the last one you were in. Contents belong to the item playing. -->
+            <section id="listen-resume" class="listen-card listen-resume" hidden aria-label="Continue where you left off">
+              <span id="listen-resume-art" class="listen-art" aria-hidden="true"></span>
+              <div class="listen-resume-text">
+                <button type="button" id="listen-resume-title" class="listen-resume-title" title="Open where you left off"></button>
+                <span id="listen-resume-meta" class="listen-meta"></span>
+                <span class="listen-resume-progress" aria-hidden="true"><i id="listen-resume-fill"></i></span>
+                <span id="listen-resume-left" class="listen-resume-left"></span>
+              </div>
+              <button type="button" id="listen-resume-play" class="listen-play" aria-label="Resume"></button>
+            </section>
+            <section id="listen-player" class="listen-card" hidden aria-label="Now playing">
+              <div class="listen-head">
+                <span id="listen-art" class="listen-art" aria-hidden="true" hidden></span>
+                <div class="listen-head-text">
+                  <button type="button" id="listen-title" class="listen-title" title="Open passage"></button>
+                  <div id="listen-meta" class="listen-meta"></div>
+                </div>
+              </div>
+              <p id="listen-paragraph" class="listen-paragraph"></p>
+              <p id="listen-error" class="listen-error" role="alert" hidden></p>
+              <div class="listen-scrub">
+                <div id="listen-seek" class="listen-progress" role="slider" tabindex="0" aria-label="Position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="listen-progress-fill"></span></div>
+                <span id="listen-seek-tip" class="listen-seek-tip" aria-hidden="true" hidden></span>
+                <div class="listen-times"><span id="listen-elapsed">0:00</span><span id="listen-remaining">−0:00</span></div>
+              </div>
+              <div class="listen-controls">
+                <button type="button" id="listen-back" title="Back 15 seconds (←)" aria-label="Back 15 seconds"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 8.5-8.5 9.2 9.2 0 0 0-6.36 2.59L3.5 8.2"/><path d="M3.5 3.5v4.7h4.7"/><text x="12" y="15.4" font-size="8" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none" font-family="-apple-system, BlinkMacSystemFont, sans-serif">15</text></svg></button>
+                <button type="button" id="listen-prev" title="Previous paragraph" aria-label="Previous paragraph"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14M18 6l-9 6 9 6z"/></svg></button>
+                <button type="button" id="listen-toggle" class="listen-play" aria-label="Play"></button>
+                <button type="button" id="listen-next" title="Next paragraph" aria-label="Next paragraph"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 5v14M6 6l9 6-9 6z"/></svg></button>
+                <button type="button" id="listen-fwd" title="Forward 15 seconds (→)" aria-label="Forward 15 seconds"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-8.5-8.5 9.2 9.2 0 0 1 6.36 2.59l2.14 2.11"/><path d="M20.5 3.5v4.7h-4.7"/><text x="12" y="15.4" font-size="8" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none" font-family="-apple-system, BlinkMacSystemFont, sans-serif">15</text></svg></button>
+              </div>
+              <!-- Speed, voice, sleep and Save as audio share one row; the tools under it are icons (titles say what they do). -->
+              <div class="listen-settings">
+                <label class="listen-rate" title="Speed"><select id="listen-rate" aria-label="Speed"><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option><option value="2.5">2.5×</option><option value="3">3×</option><option value="3.5">3.5×</option><option value="4">4×</option></select></label>
+                <label class="listen-voice" title="Voice"><select id="listen-voice" aria-label="Voice"></select></label>
+                <label class="listen-sleep" title="Sleep timer: finishes the sentence, then pauses"><span data-icon="moon" data-icon-size="14"></span><select id="listen-sleep" aria-label="Sleep timer"><option value="0">Off</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option><option value="chapter">End of chapter</option></select></label>
+                <button type="button" id="listen-download" class="listen-download" aria-label="Save as audio" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span> Save as audio</span></button>
+              </div>
+              <div class="listen-quick">
+                <button type="button" id="listen-return" class="listen-tool listen-return" data-icon="locate" data-icon-size="17" title="Back to reading" aria-label="Back to reading" hidden></button>
+                <button type="button" id="listen-restart" class="listen-tool" data-icon="undo" data-icon-size="17" title="Start from the beginning" aria-label="Start from the beginning" hidden></button>
+                <button type="button" id="listen-mark" class="listen-tool" data-icon="bookmark" data-icon-size="17" title="Bookmark this sentence" aria-label="Bookmark this sentence" hidden></button>
+                <button type="button" id="listen-reader" class="listen-tool" data-icon="book" data-icon-size="17" title="Open in Reader: a clean page (works even if the site changed)" aria-label="Open in Reader" hidden></button>
+                <button type="button" id="listen-ask" class="listen-tool" data-icon="askAdd" data-icon-size="17" title="Add a question at this moment (Q), with the sentence being read as its context" aria-label="Add question"></button>
+                <button type="button" id="listen-stop" class="listen-tool listen-stop" data-icon="stop" data-icon-size="17" title="Stop" aria-label="Stop"></button>
+              </div>
+              <p class="listen-foot"><span id="listen-sleep-left" class="listen-sleep-left" hidden></span><span id="listen-stats" class="listen-stats" hidden></span></p>
+            </section>
+            <p id="listen-empty" class="listen-hint">Open an article, then press Listen to this tab.</p>
+            <details id="listen-contents" class="listen-contents" hidden><summary>Contents</summary><ol id="listen-toc"></ol></details>
+            <details id="listen-highlights" class="listen-contents" hidden><summary>Highlights<span id="listen-hl-count" class="listen-count"></span></summary>
+              <ol id="listen-hl-list" class="listen-mark-list"></ol>
+              <button type="button" id="listen-hl-send" class="listen-hl-send" title="Write them into a note in Notes (notebook “Highlights”)">Send to Notes</button>
+            </details>
+            <!-- The library, one kind at a time (showListenTab in panel/listen.js). The last tab holds the less used sections. -->
+            <div class="listen-tabs" role="tablist" aria-label="Library">
+              <button type="button" role="tab" id="listen-tab-books" data-pane="books" aria-controls="listen-pane-books" aria-selected="false" tabindex="-1">Books</button>
+              <button type="button" role="tab" id="listen-tab-articles" data-pane="articles" aria-controls="listen-pane-articles" aria-selected="false" tabindex="-1">Articles</button>
+              <button type="button" role="tab" id="listen-tab-bookmarks" data-pane="bookmarks" aria-controls="listen-pane-bookmarks" aria-selected="false" tabindex="-1">Bookmarks</button>
+              <button type="button" role="tab" id="listen-tab-more" class="listen-tab-more" data-pane="more" aria-controls="listen-pane-more" aria-selected="false" tabindex="-1" data-icon="more" data-icon-size="18" title="Research, audio downloads and iPad sync" aria-label="More: research, audio downloads and iPad sync"></button>
+            </div>
+            <input type="file" id="listen-file" multiple accept=".epub,.pdf,.txt,.md,.markdown,application/epub+zip,application/pdf,text/plain,text/markdown" hidden />
+            <p id="listen-file-status" class="listen-hint" role="status" hidden></p>
+            <p id="listen-audio-status" class="listen-hint" role="status" hidden></p>
+            <div id="listen-pane-books" class="listen-pane" role="tabpanel" aria-labelledby="listen-tab-books" hidden>
+              <div class="listen-file-row"><button type="button" id="listen-open-file" class="listen-file" data-icon="book" data-icon-label="Open ebook or PDF…"></button></div>
+              <section id="listen-shelf" class="listen-shelf" aria-labelledby="listen-shelf-title" hidden>
+                <div class="listen-shelf-head"><h3 id="listen-shelf-title">Books</h3><span id="listen-shelf-count" class="listen-shelf-count"></span><button type="button" id="listen-shelf-sort" class="reading-open listen-shelf-sort" aria-haspopup="menu" aria-expanded="false" title="Sort books"><span>Sort</span><span id="listen-shelf-sort-value" class="reading-open-week"></span></button></div>
+                <div id="listen-sort-pop" class="reading-plan-pop listen-sort-pop" role="menu" aria-label="Sort books" hidden></div>
+                <ol id="listen-shelf-list" class="listen-shelf-list"></ol>
+                <details id="listen-archived" class="listen-removed listen-archived" hidden><summary id="listen-archived-summary">Archived</summary><ol id="listen-archived-list"></ol></details>
+                <details id="listen-removed" class="listen-removed" hidden><summary id="listen-removed-summary">Recently removed</summary><ol id="listen-removed-list"></ol></details>
+              </section>
+            </div>
+            <div id="listen-pane-articles" class="listen-pane" role="tabpanel" aria-labelledby="listen-tab-articles" hidden>
+              <section id="listen-continue" class="listen-queue" aria-label="Continue listening" hidden>
+                <h3>Continue listening</h3>
+                <ol id="listen-continue-list" class="listen-list"></ol>
+              </section>
+              <section id="listen-saved" class="listen-queue" aria-label="Saved">
+                <h3>Saved</h3>
+                <ol id="listen-saved-list" class="listen-list"></ol>
+                <p id="listen-saved-empty" class="listen-hint">Save keeps a page offline for later.</p>
+              </section>
+              <details id="listen-finished" hidden><summary>Finished</summary><ol id="listen-done-list"></ol></details>
+            </div>
+            <div id="listen-pane-bookmarks" class="listen-pane" role="tabpanel" aria-labelledby="listen-tab-bookmarks" hidden>
+              <section id="listen-allmarks" class="listen-shelf listen-allmarks" aria-labelledby="listen-allmarks-title" hidden>
+                <div class="listen-shelf-head"><h3 id="listen-allmarks-title">All bookmarks</h3><span id="listen-allmarks-count" class="listen-shelf-count"></span></div>
+                <div id="listen-allmarks-body" class="listen-allmarks-body">
+                  <input type="search" id="listen-allmarks-search" class="listen-allmarks-search" placeholder="Search bookmarks" aria-label="Search bookmarks" autocomplete="off" spellcheck="false" />
+                  <ol id="listen-allmarks-list" class="listen-allmarks-list"></ol>
+                  <p id="listen-allmarks-none" class="listen-hint" hidden>No bookmarks match.</p>
+                </div>
+              </section>
+              <p id="listen-bookmarks-empty" class="listen-hint" hidden>No bookmarks yet.</p>
+            </div>
+            <div id="listen-pane-more" class="listen-pane" role="tabpanel" aria-labelledby="listen-tab-more" hidden>
+              <div class="listen-more">
+              <!-- Research projects (panel/projects.js): folded until opened; open the research view, or one project. -->
+              <section id="listen-projects" class="listen-shelf listen-projects collapsed" aria-labelledby="listen-projects-title">
+                <div class="listen-shelf-head listen-projects-head"><h3><button type="button" id="listen-projects-toggle" class="listen-shelf-toggle" aria-expanded="false" aria-controls="listen-projects-list"><span id="listen-projects-title">Research projects</span><span id="listen-projects-count" class="listen-shelf-count"></span><span class="fold-chevron" aria-hidden="true"></span></button></h3><button type="button" id="listen-projects-open" class="listen-hl-send">Open research view</button></div>
+                <ol id="listen-projects-list" class="listen-projects-list"></ol>
+              </section>
+              <details id="listen-audio-setup" class="listen-audio-setup">
+                <summary>Audio downloads</summary>
+                <div class="listen-azure-body">
+                  <p class="listen-hint">Save articles as MP3 files with a cloud voice. Use your own OpenRouter or Azure key; it stays in this browser and is only sent to that service.</p>
+                  <div class="listen-provider" role="radiogroup" aria-label="Voice service">
+                    <button type="button" role="radio" data-audio-provider="openrouter" aria-checked="true">OpenRouter</button>
+                    <button type="button" role="radio" data-audio-provider="azure" aria-checked="false">Azure</button>
+                  </div>
+                  <div id="listen-or-fields" class="listen-azure-fields">
+                    <label>Key <input type="password" id="listen-or-key" autocomplete="off" spellcheck="false" /></label>
+                    <label>Voice model <select id="listen-or-model"></select></label>
+                    <label>Voice <select id="listen-or-voice"></select></label>
+                    <div class="listen-azure-actions"><button type="button" id="listen-or-save" class="listen-audio-save">Save</button><button type="button" id="listen-or-remove" class="listen-audio-remove" hidden>Remove key</button></div>
+                  </div>
+                  <div id="listen-azure-fields" class="listen-azure-fields" hidden>
+                    <label>Key <input type="password" id="listen-azure-key" autocomplete="off" spellcheck="false" /></label>
+                    <label>Region <input type="text" id="listen-azure-region" placeholder="eastus" autocomplete="off" spellcheck="false" /></label>
+                    <div class="listen-azure-actions"><button type="button" id="listen-azure-save" class="listen-audio-save">Save</button><button type="button" id="listen-azure-remove" class="listen-audio-remove" hidden>Remove key</button></div>
+                  </div>
+                  <p id="listen-audio-note" class="listen-hint" role="status"></p>
+                </div>
+              </details>
+              <details id="listen-ipad-sync" class="listen-audio-setup">
+                <summary>iPad sync<span id="listen-sync-line" class="listen-sync-line" role="status"></span></summary>
+                <div class="listen-azure-body">
+                  <p class="listen-hint">Saved articles and the books on your shelf, with their pictures, highlights and your place, sync with the Reader on your iPad. Paste the Reader's link (it has /r/ and a long code in it). It stays in this browser.</p>
+                  <div id="listen-sync-setup" class="listen-azure-fields">
+                    <label>Reader link <input type="password" id="listen-sync-link" autocomplete="off" spellcheck="false" placeholder="https://…/r/…/" /></label>
+                    <div class="listen-azure-actions"><button type="button" id="listen-sync-save" class="listen-audio-save">Save</button><button type="button" id="listen-sync-test" class="listen-audio-remove">Test connection</button></div>
+                  </div>
+                  <div id="listen-sync-linked" class="listen-azure-fields" hidden>
+                    <p class="listen-hint">Linked to <span id="listen-sync-host"></span><span id="listen-sync-books"></span></p>
+                    <div class="listen-azure-actions"><button type="button" id="listen-sync-now" class="listen-audio-save">Sync now</button><button type="button" id="listen-sync-test2" class="listen-audio-remove">Test connection</button></div>
+                    <div class="listen-azure-actions"><button type="button" id="listen-sync-all" class="listen-audio-remove">Send all saved articles</button><button type="button" id="listen-sync-all-books" class="listen-audio-remove">Send all books</button></div>
+                    <div class="listen-azure-actions"><button type="button" id="listen-sync-unlink" class="listen-audio-remove">Unlink</button></div>
+                  </div>
+                  <p id="listen-sync-note" class="listen-hint" role="status"></p>
+                </div>
+              </details>
+              </div>
+            </div>
+            <div class="listen-actions"><button type="button" id="listen-tab" class="listen-primary">Listen to this tab</button><button type="button" id="listen-save" title="Save this tab with an offline copy, to read or listen to later (nothing plays)">Save</button></div>
+          </div>
+        </div>
+        <div id="clip-view" hidden tabindex="-1">
+          <div class="clip-top">
+            <textarea id="note-input" rows="1" placeholder="Jot a quick note…   ↵ to save"></textarea>
+            <button type="button" id="note-compose" title="Open the full note editor" aria-label="Write a full note">Write</button>
+          </div>
+          <section class="clip-notebooks" aria-label="Note notebooks">
+            <div class="clip-notebook-bar">
+              <div id="clip-notebook-list" class="clip-notebook-list" role="group" aria-label="Choose a notebook"></div>
+              <div class="clip-notebook-tools">
+                <button type="button" id="clip-journal-start" hidden aria-label="Start a journal" title="Start a journal: one entry a day" data-icon="journal"></button>
+                <button type="button" id="clip-notebook-manage" hidden aria-label="Notebook actions" title="Rename or delete notebook" data-icon="more"></button>
+                <button type="button" id="clip-notebook-new" aria-label="New notebook" title="New notebook"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+              </div>
+            </div>
+            <form id="clip-notebook-editor" class="clip-notebook-editor" hidden>
+              <input id="clip-notebook-name" type="text" maxlength="60" placeholder="Notebook name" aria-label="Notebook name" autocomplete="off" />
+              <button type="submit">Save</button>
+              <button type="button" id="clip-notebook-cancel" aria-label="Cancel notebook edit">Cancel</button>
+            </form>
+            <div id="clip-notebook-actions" class="clip-notebook-actions" hidden>
+              <button type="button" id="clip-notebook-rename">Rename</button>
+              <button type="button" id="clip-notebook-delete">Delete notebook</button>
+            </div>
+          </section>
+          <div class="clip-discovery">
+            <div class="clip-search">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input id="clip-search" type="search" placeholder="Search saved items" aria-label="Search notes and clipboard" autocomplete="off" spellcheck="false" />
+              <label class="clip-filters" id="clip-filters" title="Filter by type">
+                <span id="clip-filter-label" class="clip-filter-label"></span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+                <select id="clip-filter-select" aria-label="Filter saved items by type">
+                  <option value="all">All types</option>
+                  <option value="note">Notes</option>
+                  <option value="text">Text</option>
+                  <option value="link">Links</option>
+                  <option value="image">Images</option>
+                </select>
+              </label>
+            </div>
+          </div>
+          <section id="journal-home" class="journal-home" hidden aria-label="Journal"></section>
+          <ol id="clip-list"></ol>
+          <div id="clip-empty" hidden>
+            <p class="e-all">What you copy stays here for 24 hours. Notes stay until you delete them.</p>
+            <p class="e-filtered">Nothing matches.</p>
+          </div>
+          <footer class="clip-foot">
+            <label id="clip-status" class="clip-watch" title="Watch the system clipboard">
+              <input type="checkbox" id="clip-watch" checked />
+              <span class="clip-watch-text">Watching clipboard</span>
+            </label>
+            <button type="button" id="clip-more" aria-haspopup="menu" aria-expanded="false" aria-controls="clip-more-menu" title="More" aria-label="More clipboard actions" data-icon="more"></button>
+            <div id="clip-more-menu" class="clip-more-menu" role="menu" hidden>
+              <p id="notes-backup-status" class="notes-backup-status"></p>
+              <button type="button" role="menuitem" id="notes-backup">Back up notes now</button>
+              <button type="button" role="menuitem" id="notes-restore">Restore notes from a backup…</button>
+              <hr />
+              <button type="button" role="menuitem" id="clip-clear">Clear copies</button>
+              <input type="file" id="notes-restore-file" accept="application/json,.json" hidden />
+            </div>
+          </footer>
+          <section id="note-editor" hidden aria-label="Note editor">
+            <header class="note-editor-header">
+              <button type="button" id="note-editor-back" aria-label="Back to clipboard" title="Back to clipboard" data-icon="back"></button>
+              <div class="note-editor-heading"><span id="note-editor-title">New note</span><span class="note-editor-meta"><select id="note-editor-notebook" aria-label="Notebook for this note"></select><small id="note-editor-date"></small></span></div>
+              <span id="note-editor-status" role="status" aria-live="polite">Draft</span>
+              <button type="button" id="note-editor-focus" title="Focus mode" aria-label="Focus mode" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></svg></button>
+              <button type="button" id="note-editor-paper" title="Switch writing page to light" aria-label="Switch writing page to light"><svg class="paper-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="paper-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 15.6A8.6 8.6 0 0 1 8.4 3.8 8.7 8.7 0 1 0 20.2 15.6Z"/></svg></button>
+              <button type="button" id="note-editor-done">Done</button>
+            </header>
+            <div id="note-editor-toolbar" class="note-editor-toolbar" role="toolbar" aria-label="Markdown formatting">
+              <button type="button" data-format="heading" title="Heading" aria-label="Insert heading">H2</button>
+              <button type="button" data-format="bold" title="Bold" aria-label="Bold">Bold</button>
+              <button type="button" data-format="task" title="Checkbox" aria-label="Add checklist item" data-icon="checkbox" data-icon-label="Task"></button>
+              <button type="button" id="note-editor-more" aria-expanded="false" aria-controls="note-editor-more-actions">More<span class="fold-chevron"></span></button>
+              <button type="button" id="note-editor-insert" aria-expanded="false" aria-controls="note-editor-insert-actions">Insert<span class="fold-chevron"></span></button>
+              <div id="note-editor-more-actions" class="note-toolbar-overflow" hidden>
+                <button type="button" data-format="italic">Italic</button>
+                <button type="button" data-format="bullets">Bulleted list</button>
+                <button type="button" data-format="numbers">Numbered list</button>
+                <button type="button" data-format="quote">Quote</button>
+                <button type="button" data-format="link">Link</button>
+                <hr />
+                <button type="button" id="note-editor-write" class="on" aria-pressed="true">Formatted view</button>
+                <button type="button" id="note-editor-source" aria-pressed="false">Markdown source</button>
+                <hr />
+                <div class="note-zoom-row" role="group" aria-label="Text size"><span>Text size</span><div><button type="button" id="note-zoom-out" aria-label="Smaller text (⌘−)" title="Smaller (⌘−)">−</button><span id="note-zoom-value" title="Reset (⌘0)">100%</span><button type="button" id="note-zoom-in" aria-label="Larger text (⌘+)" title="Larger (⌘+)">+</button></div></div>
+                <button type="button" id="note-editor-typewriter" aria-pressed="false" title="In focus mode, keep the line you're writing near the middle">Typewriter scrolling</button>
+              </div>
+              <div id="note-editor-insert-actions" class="note-toolbar-overflow" hidden>
+                <button type="button" id="note-editor-image" title="Add image" aria-label="Add image">Image</button>
+                <button type="button" id="note-editor-clip" title="Insert from Clipboard" aria-label="Insert from Clipboard" aria-expanded="false">Saved clip</button>
+                <button type="button" id="note-editor-table" title="Insert a table" aria-label="Insert a table">Table</button>
+              </div>
+            </div>
+            <input type="file" id="note-editor-image-file" accept="image/*" hidden />
+            <section id="journal-tray" class="journal-tray" hidden aria-label="From your day"></section>
+            <div id="note-editor-clip-shelf" class="note-editor-clip-shelf" hidden aria-label="Insert saved Clipboard item"></div>
+            <div id="note-editor-rich" class="note-editor-rich" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Write note" spellcheck="true" data-placeholder="Start writing…"></div>
+            <textarea id="note-editor-input" maxlength="100000" hidden aria-label="Markdown source"></textarea>
+            <div id="note-slash" class="note-slash" role="listbox" aria-label="Insert block" hidden></div>
+            <footer id="note-editor-stats" class="note-editor-stats" aria-live="off"><span id="note-editor-count"></span></footer>
+            <div id="image-editor" class="image-editor" role="dialog" aria-modal="true" aria-labelledby="image-editor-title" hidden>
+              <header class="image-editor-header">
+                <h2 id="image-editor-title">Edit image</h2>
+                <div class="image-editor-modes" role="tablist" aria-label="Editing mode">
+                  <button type="button" role="tab" id="image-editor-tab-crop" data-ie-mode="crop" aria-selected="true" aria-controls="image-editor-crop-panel">Crop</button>
+                  <button type="button" role="tab" id="image-editor-tab-style" data-ie-mode="style" aria-selected="false" aria-controls="image-editor-style-panel" tabindex="-1">Style</button>
+                </div>
+                <button type="button" id="image-editor-cancel">Cancel</button>
+                <button type="button" id="image-editor-save">Save</button>
+              </header>
+              <div id="image-editor-stage" class="image-editor-stage">
+                <canvas id="image-editor-canvas" role="img" aria-label="Preview of the edited image"></canvas>
+                <div id="image-editor-crop-box" class="image-editor-crop-box" tabindex="0" role="group" aria-label="Crop area: drag to move, drag a corner to resize, arrow keys nudge" hidden>
+                  <span class="image-editor-handle" data-corner="nw"></span>
+                  <span class="image-editor-handle" data-corner="ne"></span>
+                  <span class="image-editor-handle" data-corner="sw"></span>
+                  <span class="image-editor-handle" data-corner="se"></span>
+                </div>
+              </div>
+              <p id="image-editor-size" class="image-editor-size"></p>
+              <div id="image-editor-crop-panel" class="image-editor-panel" role="tabpanel" aria-labelledby="image-editor-tab-crop">
+                <div id="image-editor-ratios" class="image-editor-chips" role="radiogroup" aria-label="Crop ratio"></div>
+              </div>
+              <div id="image-editor-style-panel" class="image-editor-panel" role="tabpanel" aria-labelledby="image-editor-tab-style" hidden>
+                <div class="image-editor-sliders">
+                  <label class="image-editor-slider"><span>Frame</span><input type="range" data-ie-style="frame" /><output></output></label>
+                  <label class="image-editor-slider"><span>Inset</span><input type="range" data-ie-style="inset" /><output></output></label>
+                  <label class="image-editor-slider"><span>Radius</span><input type="range" data-ie-style="radius" /><output></output></label>
+                  <label class="image-editor-slider"><span>Shadow</span><input type="range" data-ie-style="shadow" /><output></output></label>
+                  <label class="image-editor-slider"><span>Rotation</span><input type="range" data-ie-style="rotation" /><output></output></label>
+                </div>
+                <div class="image-editor-rotate">
+                  <button type="button" data-ie-quarter="-1" aria-label="Rotate 90 degrees left">↺ 90°</button>
+                  <button type="button" data-ie-quarter="1" aria-label="Rotate 90 degrees right">↻ 90°</button>
+                </div>
+                <div class="image-editor-background" role="group" aria-labelledby="image-editor-bg-label">
+                  <span id="image-editor-bg-label" class="image-editor-label">Background</span>
+                  <div class="image-editor-seg" role="radiogroup" aria-labelledby="image-editor-bg-label">
+                    <button type="button" role="radio" data-ie-bg="solid" aria-checked="true">Color</button>
+                    <button type="button" role="radio" data-ie-bg="gradient" aria-checked="false">Gradient</button>
+                    <button type="button" role="radio" data-ie-bg="transparent" aria-checked="false">Transparent</button>
+                  </div>
+                  <div id="image-editor-solid" class="image-editor-solid">
+                    <input type="color" id="image-editor-color" value="#ffffff" aria-label="Background color" />
+                    <input type="text" id="image-editor-hex" value="#ffffff" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Background color as hex" />
+                  </div>
+                  <div id="image-editor-gradients" class="image-editor-swatches" role="radiogroup" aria-label="Background gradient" hidden></div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+        <div id="switcher" hidden>
+          <div class="switcher-card" role="dialog" aria-label="Quick switcher">
+            <div class="switcher-field">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input id="switcher-input" type="text" role="combobox" aria-expanded="true" aria-controls="switcher-list" aria-autocomplete="list" placeholder="Jump to an app, note, or task…" autocomplete="off" spellcheck="false" />
+              <kbd>esc</kbd>
+            </div>
+            <ol id="switcher-list" role="listbox" aria-label="Results"></ol>
+            <p id="switcher-empty" hidden>No matches.</p>
+          </div>
+        </div>
+        <div id="toast" hidden role="status" aria-live="polite">
+          <span id="toast-msg"></span>
+          <span id="toast-actions"></span>
+        </div>
+      </div>
+
+      <nav id="tower">
+        <div id="rail-indicator" aria-hidden="true"></div>
+        <div id="tower-apps">
+          <button type="button" id="clip-btn" class="tower-btn notes-chip" title="Clipboard &amp; quick notes" aria-label="Clipboard and quick notes">
+            <span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1.5"/><path d="M16 5h1.5A1.5 1.5 0 0 1 19 6.5v13a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19.5v-13A1.5 1.5 0 0 1 6.5 5H8"/><path d="M9 12h6M9 16h4"/></svg></span>
+          </button>
+          <button type="button" id="focus-btn" class="tower-btn focus-chip" title="Focus &amp; daily ritual" aria-label="Focus and daily ritual"><span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 13V8m0 5 3 2M9 2h6"/></svg></span><span id="focus-badge" class="focus-badge" hidden></span></button>
+          <button type="button" id="task-calendar-btn" class="tower-btn task-calendar-chip" title="Task calendar" aria-label="Task calendar"><span class="ico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 15h3m3 0h3"/></svg></span></button>
+        </div>
+        <button type="button" id="rail-library-btn" title="All apps" aria-label="All apps" aria-expanded="false" aria-controls="rail-library"><svg class="rail-library-glyph" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg><span id="rail-library-count" class="rail-library-count" hidden></span></button>
+        <div id="tower-footer">
+          <button type="button" id="switcher-btn" title="Quick switcher (⌘K)" aria-label="Quick switcher">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          </button>
+          <button type="button" id="listen-btn" title="Listen" aria-label="Listen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="6.5" rx="1.5"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.5"/></svg></button>
+          <button type="button" id="workspaces-btn" title="Workspaces" aria-label="Workspaces" data-icon="workspaces"></button>
+          <button type="button" id="tidy-btn" title="Tidy tabs — group by site" aria-label="Tidy tabs">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="7" rx="1.5"/><rect x="3" y="13" width="7" height="7" rx="1.5"/><path d="M14 6h7M14 10h5M14 15h7M14 19h5"/></svg>
+          </button>
+          <button type="button" id="add-btn" title="Add app" aria-label="Add app" data-icon="plus"></button>
+          <button type="button" id="settings-btn" title="Manage apps" aria-label="Manage apps" data-icon="settings"></button>
+        </div>
+        <div id="rail-action-menu" hidden>
+          <button type="button" id="rail-edit-app">Edit app</button>
+          <button type="button" id="rail-pin-app">Move to library</button>
+          <button type="button" id="rail-delete-app">Remove app</button>
+        </div>
+        <div id="rail-library" hidden role="dialog" aria-label="All apps">
+          <div class="rail-library-head"><strong>All apps</strong><button type="button" id="rail-library-close" aria-label="Close all apps" data-icon="close"></button></div>
+          <label class="rail-library-search-label" for="rail-library-search">Search apps</label>
+          <input id="rail-library-search" type="search" placeholder="Find an app…" autocomplete="off" />
+          <div id="rail-library-list" class="rail-library-list"></div>
+        </div>
+      </nav>
+    </div>
+
+    <template id="app-row-template">
+      <li class="app-row">
+        <span class="drag-handle" title="Drag to reorder" aria-hidden="true">⠿</span>
+        <button type="button" class="row-select"><span class="row-icon"></span><span class="row-copy"><span class="row-title"></span><span class="row-domain"></span></span><span class="row-rail-label" hidden>Library</span><span class="row-mode-label"></span><span class="row-chevron" aria-hidden="true">›</span></button>
+      </li>
+    </template>
+
+    <script src="notes-backup-model.js"></script>
+    <script src="clipdb.js"></script>
+    <script src="note-markdown.js"></script>
+    <script src="writing-model.js"></script>
+    <script src="image-model.js"></script>
+    <script src="focus-model.js"></script>
+    <script src="focus-blocker-model.js"></script>
+    <script src="task-calendar-model.js"></script>
+    <script src="calendar-slot-model.js"></script>
+    <script src="plan-text-model.js"></script>
+    <script src="day-rhythm-model.js"></script>
+    <script src="journal-model.js"></script>
+    <script src="rail-model.js"></script>
+    <script src="listen-model.js"></script>
+    <script src="reading-place-model.js"></script>
+    <script src="book-model.js"></script>
+    <script src="book-store.js"></script>
+    <script src="pdf-view-model.js"></script>
+    <script src="pdf-extract.js"></script>
+    <script src="ocr-model.js"></script>
+    <script src="highlight-model.js"></script>
+    <script src="highlight-store.js"></script>
+    <script src="copywork-model.js"></script>
+    <script src="craft-model.js"></script>
+    <script src="copywork.js"></script>
+    <script src="bookmarks-model.js"></script>
+    <script src="reader-sync-model.js"></script>
+    <script src="book-sync-model.js"></script>
+    <script src="audio-export-model.js"></script>
+    <script src="cloud-voice-model.js"></script>
+    <script src="offline-audio-model.js"></script>
+    <script src="workspace-model.js"></script>
+    <script src="search-index.js"></script>
+    <script src="canvas-model.js"></script>
+    <script src="projects-model.js"></script>
+    <script src="projects-store.js"></script>
+    <script src="question-templates.js"></script>
+    <script src="inspect-model.js"></script>
+    <script src="question-box.js"></script>
+    <script src="reading-stats-model.js"></script>
+    <script src="reading-percentile-model.js"></script>
+    <script src="reading-dashboard.js"></script>
+    <script src="reader-pace-model.js"></script>
+    <script src="reading-plan-model.js"></script>
+    <script src="reading-plan-ui.js"></script>
+    <script src="writing-goal-model.js"></script>
+    <script src="holiday-model.js"></script>
+    <script src="panel/icons.js"></script>
+    <script src="panel/core.js"></script>
+    <script src="panel/frames.js"></script>
+    <script src="panel/rail.js"></script>
+    <script src="panel/peek.js"></script>
+    <script src="panel/listen.js"></script>
+    <script src="panel/bookmarks.js"></script>
+    <script src="panel/books.js"></script>
+    <script src="panel/ocr.js"></script>
+    <script src="panel/audio-export.js"></script>
+    <script src="panel/offline-audio.js"></script>
+    <script src="panel/ipad-sync.js"></script>
+    <script src="panel/focus.js"></script>
+    <script src="panel/tasks.js"></script>
+    <script src="panel/today.js"></script>
+    <script src="panel/clipboard.js"></script>
+    <script src="panel/notes.js"></script>
+    <script src="panel/copywork.js"></script>
+    <script src="panel/backup.js"></script>
+    <script src="panel/writing.js"></script>
+    <script src="panel/image-editor.js"></script>
+    <script src="panel/tidy.js"></script>
+    <script src="panel/shell.js"></script>
+    <script src="panel/manage.js"></script>
+    <script src="panel/workspaces.js"></script>
+    <script src="panel/rhythm.js"></script>
+    <script src="panel/journal.js"></script>
+    <script src="panel/reading.js"></script>
+    <script src="panel/reading-plan.js"></script>
+    <script src="panel/writing-goal.js"></script>
+    <script src="panel/projects.js"></script>
+    <script src="panel/switcher.js"></script>
+    <script src="panel/holiday.js"></script>
+    <script src="panel/boot.js"></script>
+  </body>
+</html>

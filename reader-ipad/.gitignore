@@ -1,0 +1,9 @@
+node_modules/
+data/
+.env
+certs/
+test/e2e/shots/
+test/e2e/.tmp/
+.dev.vars
+.wrangler/
+logs/

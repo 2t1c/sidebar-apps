@@ -1,0 +1,8 @@
+.DS_Store
+node_modules/
+.build/
+.omc/
+.wrangler/
+.env
+.dev.vars
+_metadata/
