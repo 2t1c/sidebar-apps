@@ -40,6 +40,18 @@ test("today's column folds free stretches of two hours or more, away from now", 
   assert.equal(whole.height, 24 * 56);
 });
 
+test("with foldPast, what ended before the hours around now folds; what's under way or ahead doesn't", () => {
+  const shape = (blocks, extra = {}) => Slots.dayLayout({ blocks, now: 15 * 60 + 10, foldPast: true, ...extra }).segments.map((s) => [s.kind, s.start / 60, s.end / 60]);
+  const at = (from, to) => ({ start: from * 60, end: to * 60 });
+  assert.deepEqual(shape([at(7, 8), at(9, 12), at(20, 21)]), [["gap", 0, 14], ["hours", 14, 18], ["gap", 18, 20], ["hours", 20, 21], ["gap", 21, 24]]);
+  assert.deepEqual(shape([at(8, 16)])[1], ["hours", 8, 18], "still under way");
+  assert.deepEqual(shape([at(9, 14.25)])[1], ["hours", 9, 18], "ended within the hours around now");
+  // A block is shown whole or not at all, and that carries along to one it overlaps.
+  assert.deepEqual(shape([at(8, 10.5), at(10, 13)], { keep: [12 * 60] })[1], ["hours", 8, 18]);
+  assert.deepEqual(shape([at(9, 12)], { expanded: [9] }), [["gap", 0, 9], ["hours", 9, 12], ["gap", 12, 14], ["hours", 14, 18], ["gap", 18, 24]], "opened: its own hours, not the night before");
+  assert.deepEqual(shape([at(9, 12)], { now: null })[1], ["hours", 9, 12], "another day is untouched");
+});
+
 test("opening a folded stretch (or keeping a minute) shows it at full height", () => {
   const base = { blocks: [{ start: 9 * 60, end: 10 * 60 }], now: null, hourHeight: 60, gapHeight: 20 };
   const opened = Slots.dayLayout({ ...base, expanded: [3] });

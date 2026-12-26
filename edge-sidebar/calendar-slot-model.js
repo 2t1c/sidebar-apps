@@ -34,18 +34,28 @@ const CalendarSlotModel = (() => {
   // { kind: "hours" | "gap", start, end, top, height } in minutes and pixels; `expanded` lists
   // hours the person opened, which keeps any free stretch containing them at full height.
   function dayLayout({ blocks = [], now = null, whole = false, expanded = [], keep = [], hourHeight = 56, gapHeight = 28,
-    minGap = 2, before = 1, after = 2 } = {}) {
+    minGap = 2, before = 1, after = 2, foldPast = false } = {}) {
     if (!Number.isFinite(hourHeight) || hourHeight <= 0 || !Number.isFinite(gapHeight) || gapHeight <= 0) throw new Error("Invalid calendar layout.");
     const busy = new Array(24).fill(Boolean(whole));
+    const opened = new Set(expanded.map(Number));
     const mark = (hour) => { if (hour >= 0 && hour < 24) busy[hour] = true; };
+    // foldPast: a block that ended before the hours around now doesn't hold its hours open.
+    const pastEnd = foldPast && Number.isFinite(now) ? (Math.floor(now / 60) - before) * 60 : -1;
+    let past = [];
     for (const block of blocks) {
       const start = Math.max(0, Math.min(DAY - 1, Number(block.start) || 0));
       const end = Math.max(start + 1, Math.min(DAY, Number(block.end) || 0));
-      for (let hour = Math.floor(start / 60); hour < Math.ceil(end / 60); hour++) mark(hour);
+      const hours = [];
+      for (let hour = Math.floor(start / 60); hour < Math.ceil(end / 60); hour++) hours.push(hour);
+      if (end <= pastEnd && !hours.some((h) => opened.has(h))) past.push(hours); else hours.forEach(mark);
     }
     if (Number.isFinite(now)) { const hour = Math.floor(now / 60); for (let h = hour - before; h <= hour + after; h++) mark(h); }
     for (const minute of keep) if (Number.isFinite(minute)) mark(Math.floor(minute / 60));
-    const opened = new Set(expanded.map(Number));
+    // Never half a block: one that reaches into an hour that shows is shown whole.
+    for (let grew = true; grew;) {
+      grew = false;
+      past = past.filter((hours) => { if (!hours.some((h) => busy[h])) return true; hours.forEach(mark); grew = true; return false; });
+    }
     const segments = [];
     let top = 0;
     const push = (kind, start, end) => {

@@ -323,8 +323,9 @@ Today puts the Focus timer and today's calendar in one place:
   line and the current block outlined. Every block shows its start and end time. Click a free
   time to get a title box there: type a new task and press Enter (30 minutes unless the text
   says otherwise), or pick one of the tasks waiting for a time from the list under it (arrow
-  keys work too). Drag a block to move it; click it to edit. **Show the whole day** shows all
-  24 hours.
+  keys work too). Drag a block to move it; click it to edit. Free stretches
+  and the part of today that has gone by fold into slim rows ("06:00–13:00 · 3 tasks · 1 not done");
+  click one to open it. **Show the whole day** shows all 24 hours until you leave the calendar.
 - Under the calendar, the only task list on Today: **Any time today** (today, no set time),
   **Inbox** (no date), then **Later**. Drag any of them onto the calendar to plan it at that time.
 - **Wrap up the day** (from 4pm, or ⌘K any time): opens today's reflection in the **Journal**
@@ -338,6 +339,11 @@ Today puts the Focus timer and today's calendar in one place:
   top-left comes back, and the Today button stays lit while it's open.
 - The **Focus strip** at the top names your task: "Focus · Write newsletter", or when idle
   "Now · …" / "Next 15:00 · …".
+
+Each task has a **Scratchpad** in its editor (click a block, then **Edit details**, or the
+pencil on a task) for details, bullets and checkboxes for its subtasks. Type "- " for a bullet or
+"[] " for a checkbox, or use the two buttons; Enter starts the next one. It saves as you type, and
+the task shows how far you are ("2/5 subtasks").
 
 Typing is the one way to add tasks now (here and in the calendar's Type to plan); the pencil on
 a task opens the full editor to change it. ⌘K → Plan a task jumps to the typing box.

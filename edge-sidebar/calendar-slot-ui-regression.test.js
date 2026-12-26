@@ -59,7 +59,7 @@ function calendarWrites({ tasks, delay = 0, today = "2026-11-10" } = {}) {
     renderFocusTasks() { context.renders++; }, renderTaskCalendar() {}, renderTaskTimeDetails() {}, restoreTaskActionFocus() {}, closeTodaySlot() {},
     toast: (text, actions) => toasts.push({ text, actions }),
     taskClockMinutes: (time) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3)), taskSlotTime: hhmm, todayHHMM: hhmm,
-    todayDayKey: () => today, taskDayLabel: (day) => day, todayTaskLength: (task) => Math.min(task.estimateMinutes || 30, 1440),
+    keepInSight: () => {}, todayDayKey: () => today, taskDayLabel: (day) => day, todayTaskLength: (task) => Math.min(task.estimateMinutes || 30, 1440),
     shiftTaskDate: (day, n) => { const d = new Date(`${day}T12:00:00`); d.setDate(d.getDate() + n); return Model.dateKey(d.getTime()); },
     chrome: { storage: { local: { get: async () => ({ [Model.STORAGE_KEY]: stored }) } } }
   };

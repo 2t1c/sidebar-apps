@@ -178,9 +178,21 @@ function renderTodayNow() {
 // layout, day(), now(), shown(), refresh(), redraw(), busy(), waiting(), scroller(), coveredTop() }.
 const TODAY_HOUR = 56;
 const TODAY_GAP = 28;
-// "Show the whole day" ⇄ "Fold free time": one preference for both calendars.
-let todayWholeDay = (() => { try { return localStorage.getItem("sidebar-today-whole-day") === "1"; } catch { return false; } })();
-const todayExpanded = new Set(); // hours opened by hand this session
+// Both calendars start folded around now each time you open them. "Show the whole day" ⇄ "Fold"
+// (one switch for both) and hours opened by hand last until you leave the calendars or the day ends.
+let todayWholeDay = false;
+let todayFoldDay = null;
+const todayExpanded = new Set();
+try { localStorage.removeItem("sidebar-today-whole-day"); } catch {} // it used to be remembered for good
+function foldCalendars() {
+  todayWholeDay = false;
+  todayExpanded.clear();
+  weekCol.expanded.clear();
+}
+// Moving a block to a time that has gone by keeps it in sight instead of folding it away.
+function keepInSight(day, start) {
+  if (day === todayDayKey()) for (const col of [todayCol, weekCol]) if (start < todayNowMinute()) col.expanded.add(Math.floor(start / 60));
+}
 let todayLayout = CalendarSlotModel.dayLayout({ whole: true, hourHeight: TODAY_HOUR, gapHeight: TODAY_GAP });
 let todaySlot = null; // { where, day, minutes, duration, ranged, preferredId } while the type-a-title box is open
 let todaySlotComposing = false;
@@ -309,7 +321,7 @@ function renderCalendarColumn(col, tasks) {
   if (todaySlot && slotCol() === col && todaySlot.day !== col.day()) closeTodaySlot();
   const slot = slotCol() === col ? todaySlot : null;
   const keep = [...(slot ? [slot.minutes, slot.minutes + slot.duration - 1] : []), ...(col.idleHours?.(blocks, now) || [])];
-  col.layout = CalendarSlotModel.dayLayout({ blocks, now, whole: todayWholeDay, expanded: [...col.expanded], keep, hourHeight: TODAY_HOUR, gapHeight: TODAY_GAP });
+  col.layout = CalendarSlotModel.dayLayout({ blocks, now, whole: todayWholeDay, foldPast: true, expanded: [...col.expanded], keep, hourHeight: TODAY_HOUR, gapHeight: TODAY_GAP });
   const grid = col.grid;
   // A focused length handle keeps focus (so arrow keys keep resizing); otherwise the block does.
   const active = grid.contains(document.activeElement) && !todayMenu.contains(document.activeElement) && !todaySlotForm.contains(document.activeElement) ? document.activeElement : null;
@@ -350,15 +362,20 @@ function renderCalendarColumn(col, tasks) {
     gap.dataset.end = String(segment.end);
     gap.style.top = `${segment.top}px`;
     gap.style.height = `${segment.height}px`;
-    gap.innerHTML = `<span class="today-cal-gap-time"></span><span class="today-cal-gap-free">free</span>`;
+    gap.innerHTML = `<span class="today-cal-gap-time"></span><span class="today-cal-gap-free"></span>`;
+    // Earlier today: what's folded in here, and whether any of it is still open.
+    const inside = blocks.filter((entry) => entry.start >= segment.start && entry.start < segment.end);
+    const left = inside.filter((entry) => entry.task.status !== "done").length;
+    const holds = inside.length ? `${inside.length} task${inside.length === 1 ? "" : "s"} · ${left ? `${left} not done` : "all done"}` : "free";
+    gap.lastChild.textContent = holds;
     gap.firstChild.textContent = `${todayHHMM(segment.start)}–${todayHHMM(segment.end)}`;
     gap.title = "Show these hours";
-    gap.setAttribute("aria-label", `Free from ${todayHHMM(segment.start)} to ${todayHHMM(segment.end)}. Show these hours`);
-    gap.addEventListener("click", () => openCalendarGap(col, segment));
+    gap.setAttribute("aria-label", `${todayHHMM(segment.start)} to ${todayHHMM(segment.end)}: ${holds}. Show these hours`);
+    gap.addEventListener("click", () => openCalendarGap(col, segment, true));
     parts.push(gap);
   }
   parts.push(hourLine(col.layout.height, null));
-  for (const entry of blocks) parts.push(calendarBlockCard(col, entry, now));
+  for (const entry of blocks) if (CalendarSlotModel.minuteAt(col.layout, calY(col, entry.start)).segment.kind !== "gap") parts.push(calendarBlockCard(col, entry, now));
   if (now !== null) {
     const line = document.createElement("div");
     line.className = "task-now-line";
@@ -374,7 +391,7 @@ function renderCalendarColumn(col, tasks) {
   else if (focusedId) grid.querySelector(`[data-task-id="${focusedId}"] .task-row-copy`)?.focus({ preventScroll: true });
   else if (focusedGap) (grid.querySelector(`.today-cal-gap[data-start="${focusedGap}"]`) || grid.querySelector(".task-row-copy"))?.focus({ preventScroll: true });
   const folded = col.layout.segments.some((s) => s.kind === "gap");
-  col.more.textContent = todayWholeDay ? "Fold free time" : "Show the whole day";
+  col.more.textContent = todayWholeDay ? "Fold the day" : "Show the whole day";
   col.more.hidden = !todayWholeDay && !folded && col.expanded.size === 0;
   col.fold?.(blocks, now);
 }
@@ -395,6 +412,7 @@ function calendarSettle(grid, was) {
 
 function renderTodayCalendar() {
   const day = todayDayKey();
+  if (todayFoldDay !== day) { if (todayFoldDay) foldCalendars(); todayFoldDay = day; }
   const tasks = TaskCalendarModel.forDay(taskCalendarState, day);
   renderCalendarColumn(todayCol, tasks);
 
@@ -438,16 +456,19 @@ function renderWeekColumn(tasks) {
   renderCalendarColumn(weekCol, tasks);
 }
 
-function openCalendarGap(col, segment) {
-  for (let hour = segment.start / 60; hour < segment.end / 60; hour++) col.expanded.add(hour);
+// A click on a fold that holds tasks shows those tasks; a free one, or a drag resting on it, opens
+// every hour in it.
+function openCalendarGap(col, segment, tasksOnly = false) {
+  const inside = tasksOnly ? (col.blocks || []).filter((b) => b.start >= segment.start && b.start < segment.end) : [];
+  for (const b of inside) col.expanded.add(Math.floor(b.start / 60));
+  if (!inside.length) for (let hour = segment.start / 60; hour < segment.end / 60; hour++) col.expanded.add(hour);
   col.refresh();
 }
 const openTodayGap = (segment) => openCalendarGap(todayCol, segment);
 
 function toggleCalendarWholeDay(col) {
   todayWholeDay = !todayWholeDay;
-  if (!todayWholeDay) { todayExpanded.clear(); weekCol.expanded.clear(); }
-  try { localStorage.setItem("sidebar-today-whole-day", todayWholeDay ? "1" : "0"); } catch {}
+  if (!todayWholeDay) foldCalendars();
   col.refresh();
 }
 $("#today-cal-more").addEventListener("click", () => toggleCalendarWholeDay(todayCol));
@@ -703,7 +724,7 @@ function openTodayBlockMenu(taskId, where = "today") {
   const name = document.createElement("strong");
   name.textContent = task.title;
   const when = document.createElement("small");
-  when.textContent = `${block.startTime}–${block.endTime} · ${taskMinutes(block.durationMinutes)}${task.status === "done" ? " · done" : ""}`;
+  when.textContent = `${block.startTime}–${block.endTime} · ${[taskMinutes(block.durationMinutes), TaskPadModel.label(task.details), task.status === "done" ? "done" : ""].filter(Boolean).join(" · ")}`;
   head.append(name, when);
   const action = (icon, label, run, extra = "") => {
     const button = document.createElement("button");
@@ -1065,6 +1086,7 @@ function renderToday(force = false) {
 // ── Wiring into the existing Focus and calendar code ─────────────────────────
 const openFocusBase = openFocus;
 openFocus = async function () {
+  if (focusView.hidden && calendarView.hidden) foldCalendars();
   closeTodayBlockMenu();
   if (todaySlot?.where === "week") closeTodaySlot();
   await openFocusBase();
@@ -1161,6 +1183,7 @@ $("#calendar-task-add").hidden = true;
 }
 const openCalendarBase = openCalendar;
 openCalendar = async function (...args) {
+  if (calendarView.hidden && focusView.hidden) foldCalendars();
   closeTodayBlockMenu();
   const result = await openCalendarBase(...args);
   if (!calendarView.hidden) title.textContent = "Week";

@@ -3,6 +3,7 @@
 const TaskCalendarModel = (() => {
   const STORAGE_KEY = "sidebar_task_calendar_v1";
   const MAX_TITLE = 300;
+  const MAX_DETAILS = 10000;
   const MAX_MINUTES = 1440;
   const MAX_ACTUAL_MS = 100000 * 60000;
   const empty = () => ({ version: 2, tasks: [], ignoredRoundIds: [] });
@@ -87,6 +88,12 @@ const TaskCalendarModel = (() => {
       if (strict) throw new Error("Add a task name.");
       return null;
     }
+    // The scratchpad: Markdown text (task-pad-model.js).
+    let details = typeof source.details === "string" ? source.details.replace(/\r\n?/g, "\n").trimEnd() : "";
+    if (details.length > MAX_DETAILS) {
+      if (strict) throw new Error("The scratchpad holds up to 10,000 characters.");
+      details = details.slice(0, MAX_DETAILS);
+    }
     let scheduledDate = source.scheduledDate ?? null;
     if (scheduledDate !== null && !validDate(scheduledDate)) {
       if (strict) throw new Error("Choose a valid date.");
@@ -128,7 +135,7 @@ const TaskCalendarModel = (() => {
       if (strict && source.actualMinutes !== undefined && source.actualMinutes !== null && source.actualMinutes !== "") throw new Error("Actual time must be a whole number of minutes.");
       actualMinutes = 0;
     }
-    return { title, scheduledDate, startTime, durationMinutes, estimateMinutes, effort, actualMinutes };
+    return { title, details, scheduledDate, startTime, durationMinutes, estimateMinutes, effort, actualMinutes };
   }
   function normalize(input) {
     const state = empty();
@@ -197,7 +204,7 @@ const TaskCalendarModel = (() => {
     atTime(now);
     if (!patch || typeof patch !== "object") throw new Error("Task changes are missing.");
     const task = findTask(state, id);
-    const editable = ["title", "scheduledDate", "startTime", "durationMinutes", "estimateMinutes", "effort", "actualMinutes"];
+    const editable = ["title", "details", "scheduledDate", "startTime", "durationMinutes", "estimateMinutes", "effort", "actualMinutes"];
     const merged = { ...task };
     for (const key of editable) if (Object.hasOwn(patch, key)) merged[key] = patch[key];
     if (Object.hasOwn(patch, "scheduledDate") && (patch.scheduledDate === null || patch.scheduledDate === "")) {

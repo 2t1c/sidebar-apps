@@ -191,6 +191,7 @@ async function moveTaskTo(taskId, target) {
       planned = !block;
       target.minutes = start;
       target.duration = duration;
+      keepInSight(target.day, start);
       // Moving a block changes only its day and start; planning a task gives it a length too.
       return block && duration === block.durationMinutes ? { scheduledDate: target.day, startTime: taskSlotTime(start) }
         : { scheduledDate: target.day, startTime: taskSlotTime(start), durationMinutes: duration };
@@ -252,7 +253,7 @@ function showTaskState(next) {
   taskCalendarState = next;
   renderFocusTasks();
   renderTaskCalendar();
-  if (!taskEditor.hidden) renderTaskTimeDetails();
+  if (!taskEditor.hidden) { renderTaskTimeDetails(); taskPad.sync(); }
   restoreTaskActionFocus();
 }
 // A storage echo older than a change this panel has already shown doesn't undo it on screen.
@@ -291,11 +292,13 @@ function restoreTaskActionFocus() {
 
 function taskMeta(task) {
   const parts = [];
+  const steps = TaskPadModel.label(task.details);
   if (task.scheduledDate) {
     const block = TaskCalendarModel.timeblock(task);
     parts.push(block ? `${taskDayLabel(task.scheduledDate, { month: "short", day: "numeric" })} · ${block.startTime}–${block.endTime}`
       : taskDayLabel(task.scheduledDate, { month: "short", day: "numeric" }));
   }
+  if (steps) parts.push(steps);
   if (task.estimateMinutes) parts.push(`Est. ${taskMinutes(task.estimateMinutes)}`);
   if (task.effort) parts.push(`Effort ${task.effort}/5`);
   const actual = taskActualLabel(task);
@@ -304,7 +307,9 @@ function taskMeta(task) {
 }
 
 async function removeTaskWithUndo(task) {
-  const snapshot = { ...task };
+  // Its open scratchpad may hold more than the row knew; Undo brings that back too.
+  if (taskEditorId === task.id) await taskPad.flush().catch(() => {});
+  const snapshot = { ...task, ...(taskEditorId === task.id ? { details: taskPad.text() } : {}) };
   if (!(await changeTask({ op: "remove", id: task.id }))) return;
   if (taskEditorId === task.id) closeTaskEditor();
   toast("Task removed", [{ label: "Undo", run: () => changeTask({ op: "restore", task: snapshot }) }], 7000);
@@ -674,6 +679,7 @@ async function reconcileTaskSessions() {
 
 function showTaskEditor(context, id = null, initial = null) {
   if (taskFormBusy) return;
+  if (!taskEditor.hidden) taskPad.close();
   if (context === "calendar") closeTodaySlot();
   const task = id ? taskCalendarState.tasks.find((item) => item.id === id) : null;
   taskEditorId = task?.id || null;
@@ -688,12 +694,14 @@ function showTaskEditor(context, id = null, initial = null) {
   taskStart.value = task?.startTime || initial?.startTime || "";
   taskDuration.value = task?.durationMinutes || initial?.durationMinutes || "";
   taskFormError.hidden = true;
+  taskPad.open(task);
   renderTaskTimeDetails();
   taskTitle.focus();
 }
 
 function closeTaskEditor(force = false) {
   if (taskFormBusy && !force) return;
+  if (!taskEditor.hidden) taskPad.close();
   taskEditor.hidden = true;
   taskEditorId = null;
   taskFormError.hidden = true;
@@ -775,7 +783,8 @@ taskForm.addEventListener("submit", async (event) => {
   saveButton.disabled = true;
   taskFormError.hidden = true;
   try {
-    await sendTaskMutation(taskEditorId ? { op: "update", id: taskEditorId, fields } : { op: "add", fields });
+    await taskPad.flush();
+    await sendTaskMutation(taskEditorId ? { op: "update", id: taskEditorId, fields } : { op: "add", fields: { ...fields, details: taskPad.text() } });
     closeTaskEditor(true);
   } catch (error) {
     taskFormError.textContent = error.message || "Check the task details.";
